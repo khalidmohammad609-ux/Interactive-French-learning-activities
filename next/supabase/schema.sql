@@ -44,6 +44,12 @@ alter table results    add column if not exists email text;
 create index if not exists results_ip_created on results (ip_hash, created);
 create index if not exists results_activity on results (activity_id);
 
+-- Newer Supabase projects no longer give the secret key (service_role) access to new tables by itself.
+-- Without these lines the app gets "permission denied for table activities".
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.activities, public.results to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- Row-level security ON with no policies: the public (anon / publishable key) can neither read nor write.
 -- Only the app's server, using the secret key, can. Students save results through /api/results.
 alter table activities enable row level security;
