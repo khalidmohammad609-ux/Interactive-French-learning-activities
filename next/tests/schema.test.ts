@@ -9,7 +9,7 @@ describe('supabase/schema.sql', () => {
   it('creates the tables, runs twice safely, and accepts the app rows', async () => {
     const db = new PGlite();
     // Supabase has these already; stand-ins for the test.
-    await db.exec(`create schema storage; create table storage.buckets (id text primary key, name text, public boolean);`);
+    await db.exec(`create role service_role bypassrls; create schema storage; create table storage.buckets (id text primary key, name text, public boolean);`);
     const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
     await db.exec(sql);
     await db.exec(sql); // second run: no error
@@ -32,6 +32,9 @@ describe('supabase/schema.sql', () => {
     expect(Number(rows[0].score)).toBe(7.5);
     expect(rows[0].pct).toBe(75);
     expect((rows[0] as unknown as { email: string }).email).toBe('kavya@example.com');
+
+    // The app's secret key (service_role) can use both tables, including the results id counter.
+    await db.exec(`set role service_role; insert into results (activity_id) values ('x'); update activities set title = 'y' where id = 'up'; select count(*) from results; delete from results where activity_id = 'x'; reset role;`);
 
     const rls = (await db.query<{ relname: string; relrowsecurity: boolean }>(
       `select relname, relrowsecurity from pg_class where relname in ('activities','results')`)).rows;
