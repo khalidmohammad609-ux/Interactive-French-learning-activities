@@ -36,6 +36,17 @@ export function messagePage(title: string, text: string, status = 200): Response
     '<h2 style="margin-top:0">' + esc(title) + '</h2><p>' + esc(text) + '</p></div></body></html>', { status });
 }
 
+/**
+ * Activity links: web/home.html and web/teacher.html build Apps Script style links (DATA.url + '?a=' + id).
+ * Here they become /a/<id>, which doesn't depend on the query string reaching the server.
+ * A test checks both patterns are still found.
+ */
+export const LINK_HOME: [string, string] = ["DATA.url+'?a='+encodeURIComponent(a.id)", "DATA.url+'a/'+encodeURIComponent(a.id)"];
+export const LINK_TEACHER: [string, string] = ["D.url+'?a='+encodeURIComponent(a.id)", "D.url+'a/'+encodeURIComponent(a.id)"];
+
+/** Old-style links (/?a=<id>) opened in the browser go to /a/<id>, even if the server never sees the ?a= part. */
+export const OLD_LINK_REDIRECT = '<script>(function(){try{var q=new URLSearchParams(location.search).get("a");if(q)location.replace("/a/"+encodeURIComponent(q))}catch(e){}})();</script>';
+
 /** Link tags for the installable app (PWA). */
 export function pwaTags(manifest: string): string {
   return '<link rel="manifest" href="' + manifest + '"><meta name="theme-color" content="#c2410c">' +

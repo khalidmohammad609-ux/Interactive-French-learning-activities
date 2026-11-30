@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FILES } from '@/lib/content.generated';
-import { TEACHER_WORDING, beforeBodyEnd, headStart, safeJson } from '@/lib/html';
+import { LINK_HOME, LINK_TEACHER, TEACHER_WORDING, beforeBodyEnd, headStart, safeJson } from '@/lib/html';
 import { activityHtml, homeHtml, teacherHtml } from '@/lib/pages';
 import { setStore } from '@/lib/store';
 import { memoryStore } from '@/lib/store-memory';
@@ -11,6 +11,10 @@ beforeEach(() => setStore(memoryStore()));
 describe('shared files still fit this app (fails if web/*.html changes in a way that breaks it)', () => {
   it('every Apps Script wording replacement is still found in teacher.html', () => {
     for (const [from] of TEACHER_WORDING) expect(FILES['web/teacher.html'], from).toContain(from);
+  });
+  it('the ?a= link patterns are still found (else activity links would break)', () => {
+    expect(FILES['web/home.html']).toContain(LINK_HOME[0]);
+    expect(FILES['web/teacher.html']).toContain(LINK_TEACHER[0]);
   });
   it('home and teacher pages have the DATA placeholder', () => {
     expect(FILES['web/home.html']).toContain('/*__DATA__*/');
@@ -42,6 +46,9 @@ describe('pages', () => {
     expect(html).toContain('"url":"https://x.app/"');
     expect(html).toContain('je-te-presente');
     expect(html).toContain('rel="manifest"');
+    expect(html).toContain("DATA.url+'a/'+encodeURIComponent(a.id)");
+    expect(html).not.toContain("'?a='");
+    expect(html.indexOf('location.replace("/a/"')).toBeLessThan(html.indexOf('window.DATA='));
     await updateActivity('imparfait', { hidden: true });
     expect(await homeHtml('https://x.app')).not.toContain('"imparfait"');
   });
@@ -90,6 +97,8 @@ describe('pages', () => {
     expect(h).toContain('📊 Export results (CSV)');
     expect(h).not.toContain('Open the Sheet');
     expect(h).toContain('/logout');
+    expect(h).toContain("D.url+'a/'+encodeURIComponent(a.id)");
+    expect(h).not.toContain("D.url+'?a='");
     expect(h.indexOf('google.script.run=runner')).toBeLessThan(h.indexOf('window.DATA='));
   });
 });

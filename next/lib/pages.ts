@@ -1,6 +1,6 @@
 import { FILES } from './content.generated';
 import { activities, activitySource, findActivity, publicAct, teacherAct } from './activities';
-import { EMAIL_GATE, RUN_SHIM, TEACHER_WORDING, beforeBodyEnd, headStart, pwaTags, safeJson } from './html';
+import { EMAIL_GATE, LINK_HOME, LINK_TEACHER, OLD_LINK_REDIRECT, RUN_SHIM, TEACHER_WORDING, beforeBodyEnd, headStart, pwaTags, safeJson } from './html';
 
 const VERSION = '2.0';
 const REPO = 'https://github.com/khalidmohammad609-ux/Interactive-French-learning-activities';
@@ -8,8 +8,8 @@ const REPO = 'https://github.com/khalidmohammad609-ux/Interactive-French-learnin
 /** Student list (web/home.html), same as Code.gs homePage_. */
 export async function homeHtml(origin: string): Promise<string> {
   const data = { url: origin + '/', activities: (await activities(false)).filter((a) => !a.hidden).map(publicAct) };
-  const html = FILES['web/home.html'].replace('/*__DATA__*/', 'window.DATA=' + safeJson(data) + ';');
-  return headStart(html, pwaTags('/manifest.webmanifest'));
+  const html = FILES['web/home.html'].split(LINK_HOME[0]).join(LINK_HOME[1]).replace('/*__DATA__*/', 'window.DATA=' + safeJson(data) + ';');
+  return headStart(html, OLD_LINK_REDIRECT + pwaTags('/manifest.webmanifest'));
 }
 
 /** One activity with the results bridge, same as Code.gs activityPage_. Null if it doesn't exist. */
@@ -31,7 +31,7 @@ export async function teacherHtml(origin: string): Promise<string> {
     activities: (await activities(true)).map(teacherAct),
   };
   let html = FILES['web/teacher.html'];
-  for (const [from, to] of TEACHER_WORDING) html = html.split(from).join(to);
+  for (const [from, to] of [...TEACHER_WORDING, LINK_TEACHER]) html = html.split(from).join(to);
   html = html.replace('/*__DATA__*/', 'window.DATA=' + safeJson(data) + ';');
   html = headStart(html, RUN_SHIM + pwaTags('/teacher.webmanifest'));
   const signOut = '<a href="/logout" style="position:fixed;right:12px;bottom:12px;z-index:50;font:700 13px system-ui,sans-serif;' +
