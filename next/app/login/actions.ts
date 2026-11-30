@@ -1,38 +1,21 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { authClient } from '@/lib/auth';
 import { env, configured } from '@/lib/env';
 
-export type LoginState = { step: 'email' | 'sent'; email: string; message: string; error: boolean };
+export type LoginState = { email: string; message: string };
 
-/** This site's address, so the link in the email comes back to /auth/callback and not to the student page. */
-async function origin(): Promise<string> {
-  const h = await headers();
-  const host = h.get('x-forwarded-host') || h.get('host') || 'localhost:3000';
-  const proto = h.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
-  return proto + '://' + host;
-}
-
-/** Email → Supabase sends a sign-in link to /auth/callback. (A typed code is also accepted, if the email template ever shows one.) */
-export async function login(prev: LoginState, form: FormData): Promise<LoginState> {
-  if (!configured()) return { ...prev, message: 'Sign-in is not set up yet (Supabase settings missing in Vercel).', error: true };
-  const sb = await authClient();
-
-  if (form.has('code')) {
-    const token = String(form.get('code') || '').replace(/\s/g, '');
-    if (!/^\d{6,10}$/.test(token)) return { ...prev, message: 'The code is the number in the email.', error: true };
-    const { error } = await sb.auth.verifyOtp({ email: prev.email, token, type: 'email' });
-    if (error) return { ...prev, message: 'That code did not work: ' + error.message, error: true };
-    redirect('/teacher');
-  }
-
+/** Email + password. The teacher's user is created once in Supabase (Authentication → Users → Add user). */
+export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get('email') || '').trim().toLowerCase();
-  if (!email.includes('@')) return { step: 'email', email, message: 'Please type your email address.', error: true };
-  // Only the teacher's email can sign in; nothing is sent to any other address.
-  if (email !== env.teacherEmail) return { step: 'email', email, message: 'This email is not allowed on the master page.', error: true };
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: (await origin()) + '/auth/callback' } });
-  if (error) return { step: 'email', email, message: 'Could not send the email: ' + error.message, error: true };
-  return { step: 'sent', email, message: '', error: false };
+  const password = String(form.get('password') || '');
+  if (!configured()) return { email, message: 'Sign-in is not set up yet (Supabase settings missing in Vercel).' };
+  if (!email.includes('@') || !password) return { email, message: 'Please type your email and password.' };
+  // Same message for a wrong email or a wrong password, so nobody can guess which one is right.
+  const wrong = { email, message: 'Wrong email or password.' };
+  if (email !== env.teacherEmail) return wrong;
+  const { error } = await (await authClient()).auth.signInWithPassword({ email, password });
+  if (error) return /rate|too many/i.test(error.message) ? { email, message: 'Too many tries. Wait a few minutes and try again.' } : wrong;
+  redirect('/teacher');
 }

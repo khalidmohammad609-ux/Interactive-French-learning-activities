@@ -33,7 +33,7 @@ What does **not** change for students: same activity pages, no sign-in, no extra
 |---|---|
 | `doGet` → `homePage_` | `app/route.ts` (serves `web/home.html`) |
 | `doGet` → `activityPage_(id)` | `app/a/[id]/route.ts`: returns the activity HTML with `bridge.js` and `RRU_ACTIVITY` injected (same as today) |
-| `doGet` → `teacherPage_(key)` | `app/teacher/route.ts` (serves `web/teacher.html`), behind login; `app/login` = email code sign-in |
+| `doGet` → `teacherPage_(key)` | `app/teacher/route.ts` (serves `web/teacher.html`), behind login; `app/login` = email + password sign-in |
 | `saveResult(r)` | `POST /api/results` (public; same clipping rules: name 40, level 120, errors 3000, device 20; unknown activity id rejected; rate limit per device) |
 | `getResults(key)` | `GET /api/teacher/results` (teacher only) |
 | `getActivities(key)` | `GET /api/teacher/activities` |
@@ -113,13 +113,13 @@ Activities Khalid uploaded from the Apps Script master page (Drive folder « Fre
 
 1. **supabase.com** → Sign in with GitHub → **New project**. Name: `rru-french`. Region: **Mumbai (ap-south-1)**. Choose a database password and keep it in your password manager.
 2. In the project: **SQL Editor → New query** → paste all of `next/supabase/schema.sql` → **Run**. It should say "Success".
-3. ~~Add a code to the sign-in email~~ — **not possible on the free setup** (Supabase only lets you edit email templates with your own SMTP). Sign-in uses the link in the email instead. Two rules: `TEACHER_EMAIL` must be the **same email as the Supabase account** (the built-in sender only delivers to it, about 2 emails/hour); on the phone, open the link in Chrome, not inside the Gmail app (Gmail → Settings → General → untick « Open web links in Gmail »). Optional later: Gmail SMTP with an app password lifts both limits.
+3. **Teacher sign-in = email + password** (decided 30 Nov; no emails are sent, so the free-plan email limits don't matter). In Supabase: **Authentication → Users → Add user → Create new user** → your personal Gmail + a strong password (save it in your password manager) → tick **Auto Confirm User** → Create. Then **Authentication → Sign In / Providers** → turn off **Allow new users to sign up** → Save. Use the same email as `TEACHER_EMAIL` in step 5.
 4. **Project Settings → API keys**: keep this tab open (you need the URL, the *publishable* key and the *secret* key).
 5. **vercel.com** → Sign in with GitHub → **Add New → Project** → import *Interactive-French-learning-activities*.
    - **Root Directory**: `next`
    - **Environment Variables** (names in `next/.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `TEACHER_EMAIL` (your personal Gmail).
    - **Deploy**.
-6. Supabase → **Authentication → URL Configuration** → **Site URL** = your Vercel address (e.g. `https://rru-french.vercel.app`) → Save; **Redirect URLs** → Add URL → `https://rru-french.vercel.app/**` (your address + `/**`) → Save. Without it the sign-in link is refused.
+6. Supabase → **Authentication → URL Configuration** → **Site URL** = your Vercel address (e.g. `https://rru-french.vercel.app`) → Save; nothing else needed (no sign-in links are used).
 7. GitHub repo → **Settings → Secrets and variables → Actions → Variables** → New: `APP_URL` = the same Vercel address (keeps the database awake).
 8. Tell Claude « Vercel is set up ». Then step 4: open `/teacher` on phone and laptop, sign in, play an activity as a student, check the result appears.
 
