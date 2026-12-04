@@ -1,5 +1,8 @@
 # Changelog
 
+## 4 Dec 2026 (2)
+- ⬆️ Upgrade « C'est ou il est ? » (#12) and « Il est avocat, elle est avocate » (#13) to the 13 Nov standard, both built on Dr. Khalid's « look after the verb » logic: un / une / des / le / la, mon / ma or a name → c'est / ce sont; an adjective or a profession alone → il / elle est, ils / elles sont; English trap « Il est un avocat ». 4 levels each, ① Choose then ② Write. Same links and settings as the uploaded versions.
+
 ## 4 Dec 2026 (new app)
 - ⬆️ Upgrade « Il est avocat, elle est avocate »: reverted the same day at Dr. Khalid's request (the rebuild changed the core logic of the activity). The uploaded original is live again, same link and settings.
 - New app: a newer GitHub version of an activity can replace one uploaded from the master page; the upload's settings (title, 🙈 hidden, 🎬 videos, 📧 email) and its link stay.
