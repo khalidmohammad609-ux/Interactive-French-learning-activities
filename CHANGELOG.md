@@ -1,5 +1,8 @@
 # Changelog
 
+## 4 Dec 2026 (3)
+- ⬆️ Upgrade « Badge des institutions » (#15) to the 13 Nov standard. The badge maker is kept as it was (same professions, institutions and sigles, responsibilities, badge and presentation sentences), now at the end of the page and pre-filled with the student's name and Madame / Monsieur. Added before it: 3 rule cards (à + institution → au / à la / à l' / aux · de + domain → du / de la / de l' / des · je suis + profession, no article, masculine / feminine) with 🔊, colour legend, « French in your English », the word bank, and 4 levels (16 questions, ① Choose then ② Write) in which the student plays themselves. Same link and settings as the uploaded version.
+
 ## 4 Dec 2026 (2)
 - ⬆️ Upgrade « C'est ou il est ? » (#12) and « Il est avocat, elle est avocate » (#13) to the 13 Nov standard, both built on Dr. Khalid's « look after the verb » logic: un / une / des / le / la, mon / ma or a name → c'est / ce sont; an adjective or a profession alone → il / elle est, ils / elles sont; English trap « Il est un avocat ». 4 levels each, ① Choose then ② Write. Same links and settings as the uploaded versions.
 
