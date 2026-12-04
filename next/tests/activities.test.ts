@@ -35,7 +35,7 @@ describe('merge (same rules as Code.gs activities_)', () => {
     const newer = merge(gh, [row({ id: 'a', title: 'Upload A', source: 'upload', file_path: 'p', updated: '2026-11-25T00:00:00Z' })], false);
     expect(newer[0]).toMatchObject({ title: 'Upload A', source: 'upload' });
     const older = merge(gh, [row({ id: 'a', title: 'Upload A', source: 'upload', file_path: 'p', updated: '2026-11-01T00:00:00Z' })], false);
-    expect(older[0]).toMatchObject({ title: 'A', source: 'github' });
+    expect(older[0]).toMatchObject({ title: 'Upload A', source: 'github', file: 'a.html' }); // GitHub file, teacher's title kept
   });
   it('askEmail: from the GitHub list, an upload row, or a teacher override (null = unchanged)', () => {
     const g2 = [{ ...gh[0], askEmail: true }, gh[1]];
@@ -44,6 +44,11 @@ describe('merge (same rules as Code.gs activities_)', () => {
     expect(merge(g2, [row({ id: 'a', ask_email: false })], false)[0].askEmail).toBe(false);
     expect(merge(gh, [row({ id: 'b', ask_email: true })], false)[1].askEmail).toBe(true);
     expect(merge(gh, [row({ id: 'c', source: 'upload', file_path: 'c', ask_email: true })], false)[2].askEmail).toBe(true);
+  });
+  it('a newer GitHub version replaces an upload with the same id, keeping its teacher settings', () => {
+    const up = row({ id: 'a', title: 'My title', source: 'upload', file_path: 'p', hidden: true, video: 'v', updated: '2026-11-01T00:00:00Z' });
+    const m = merge(gh, [up], true)[0];
+    expect(m).toMatchObject({ source: 'github', file: 'a.html', title: 'My title', hidden: true, video: 'v' });
   });
   it('github override rows for unknown ids are ignored', () => {
     expect(merge(gh, [row({ id: 'zzz', title: 'ghost' })], true).map((a) => a.id)).toEqual(['a', 'b']);
@@ -98,6 +103,15 @@ describe('teacher actions on the store', () => {
     expect(list.find((a) => a.id === 'up')!.askEmail).toBe(false);
     list = await updateActivity('up', { askEmail: true });
     expect(list.find((a) => a.id === 'up')!.askEmail).toBe(true);
+  });
+
+  it('editing a GitHub activity that replaced an upload updates that row (no clash, upload stays replaced)', async () => {
+    const store = (await import('@/lib/store')).store();
+    await store.insertActivityRow(row({ id: 'imparfait', title: 'Uploaded', source: 'upload', file_path: 'x.html', updated: '2026-11-01T00:00:00Z' }));
+    let list = await updateActivity('imparfait', { hidden: true, title: 'Renamed' });
+    const a = list.find((x) => x.id === 'imparfait')!;
+    expect(a).toMatchObject({ source: 'github', hidden: true, title: 'Renamed' });
+    expect((await store.listActivityRows()).filter((r) => r.id === 'imparfait')).toHaveLength(1);
   });
 
   it('unknown activity → error', async () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4 Dec 2026 (new app)
+- ⬆️ Upgrade « Il est avocat, elle est avocate » to the 13 Nov standard (issue #9): rule cards with 🔊, « French in your English », colour-coded endings, 4 levels (+e · -eur/-teur/-e · présenter un collègue · all together) with level menu and level bar, ① Choose then ② Write in every level, accent keys, name field. Same link: /a/il-est-avocat-elle-est-avocate.
+- New app: a newer GitHub version of an activity can replace one uploaded from the master page; the upload's settings (title, 🙈 hidden, 🎬 videos, 📧 email) and its link stay.
+
 ## v1.1 — 19 Nov 2026
 - Added activity « L'imparfait » (OD1 Unité 6), from issue #1. Results bridge now also reads older-format pages (tries/type).
 - ➕ Add activity: « 🔗 Add from a claude.ai link » sends the link to Claude as a GitHub issue (label add-activity).

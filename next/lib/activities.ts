@@ -14,7 +14,9 @@ const s = (v: string | null | undefined) => (v == null ? '' : String(v));
  * - source=upload rows are activities added from the master page;
  * - source=github rows only override title/emoji/topic/for/video/short/hidden/removed of a GitHub activity
  *   (empty or null = no change);
- * - same id on both sides: the most recently updated one wins.
+ * - same id on both sides: the most recently updated one wins. When a newer GitHub version replaces an upload
+ *   (e.g. an ⬆️ Upgrade), the upload row's teacher settings (title, hidden, videos, email…) still apply to it,
+ *   so the link and the settings stay the same.
  */
 export function merge(gh: GithubActivity[], rows: ActivityRow[], includeRemoved: boolean): Activity[] {
   const map = new Map<string, Activity>();
@@ -26,6 +28,7 @@ export function merge(gh: GithubActivity[], rows: ActivityRow[], includeRemoved:
       hidden: !!a.hidden, removed: false, askEmail: !!a.askEmail, updated: s(a.updated), video: s(a.video), short: s(a.short),
     });
   }
+  const replaced: ActivityRow[] = [];
   for (const r of rows.filter((x) => x.source === 'upload')) {
     const g = map.get(r.id);
     const gTime = g && g.updated ? Date.parse(g.updated) || 0 : 0;
@@ -36,9 +39,9 @@ export function merge(gh: GithubActivity[], rows: ActivityRow[], includeRemoved:
         filePath: s(r.file_path), hidden: !!r.hidden, removed: !!r.removed, askEmail: !!r.ask_email, updated: r.updated,
         video: s(r.video), short: s(r.short),
       });
-    }
+    } else replaced.push(r);
   }
-  for (const r of rows.filter((x) => x.source === 'github')) {
+  for (const r of [...replaced, ...rows.filter((x) => x.source === 'github')]) {
     const a = map.get(r.id);
     if (!a || a.source !== 'github') continue;
     for (const k of ['title', 'emoji', 'topic', 'for', 'video', 'short'] as const) {
@@ -110,7 +113,8 @@ export async function updateActivity(id: string, patch: Record<string, unknown>)
   if ('removed' in patch) p.removed = !!patch.removed;
   if ('askEmail' in patch) p.ask_email = !!patch.askEmail;
   const rows = await store().listActivityRows();
-  const row = rows.find((r) => r.id === id && r.source === act.source);
+  // A GitHub activity that replaced an upload keeps using that upload's row for its settings.
+  const row = rows.find((r) => r.id === id && (r.source === act.source || act.source === 'github'));
   if (act.source === 'upload') p.updated = new Date().toISOString();
   if (row) {
     await store().updateActivityRow(id, p);
