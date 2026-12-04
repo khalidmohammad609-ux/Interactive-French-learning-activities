@@ -16,5 +16,23 @@
     "for": "A1–A2",
     "file": "imparfait.html",
     "updated": "2026-11-19"
+  },
+  {
+    "id": "c-est-ou-il-est",
+    "title": "C'est ou il est ?",
+    "emoji": "👀",
+    "topic": "C'est / il est · look after the verb · OD1 Unité 2 (p. 21–22)",
+    "for": "A1 · LLB sem 3",
+    "file": "c-est-ou-il-est.html",
+    "updated": "2026-12-04T06:00:00Z"
+  },
+  {
+    "id": "il-est-avocat-elle-est-avocate",
+    "title": "Il est avocat, elle est avocate",
+    "emoji": "⚖️",
+    "topic": "Féminin des professions + présenter un collègue · OD1 Unité 2 (p. 24)",
+    "for": "A1 · LLB sem 3",
+    "file": "il-est-avocat-elle-est-avocate.html",
+    "updated": "2026-12-04T06:00:00Z"
   }
 ]

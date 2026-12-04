@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>C'est ou il est ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: bistro-menu theme — each article family has its own colour (masc / fem / vowel / plural / de / definite), reused in rule table, chips, feedback and report */
+:root{
+  --bg:#fff8f1; --surface:#ffffff; --fg:#2b1a14; --muted:#7a5b4e; --line:#f1dfd2;
+  --m:#2563eb; --m-soft:#dde8ff;     /* du */
+  --f:#db2777; --f-soft:#ffe1ef;     /* de la */
+  --v:#0d9488; --v-soft:#d4f4ee;     /* de l' */
+  --p:#ea580c; --p-soft:#ffe6d4;     /* des */
+  --d:#7c3aed; --d-soft:#ece3ff;     /* de / d' */
+  --t:#ca8a04; --t-soft:#fdf3c9;     /* le la l' les */
+  --q:#0284c7; --q-soft:#dbf0fc;     /* quantité précise */
+  --accent:#c2410c; --accent-soft:#ffe3d3;
+  --good:#16a34a; --good-soft:#dcfce7; --warn:#b45309; --warn-soft:#fef3c7; --bad:#dc2626; --bad-soft:#fee2e2;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1c1310; --surface:#2a1d18; --fg:#fbefe8; --muted:#d0b3a6; --line:#47322a;
+  --m:#82a9ff; --m-soft:#1f2c55; --f:#ff7fb6; --f-soft:#4a1c33; --v:#41d6c3; --v-soft:#0f3b37; --p:#ff9d5e; --p-soft:#4a2714;
+  --d:#b99aff; --d-soft:#34265c; --t:#f5c84a; --t-soft:#3f3210; --q:#5cc4f5; --q-soft:#0f3347;
+  --accent:#ff9b6b; --accent-soft:#4a2617;
+  --good:#4ade80; --good-soft:#133a24; --warn:#fbbf24; --warn-soft:#3d2f0f; --bad:#f87171; --bad-soft:#4a1818; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1310; --surface:#2a1d18; --fg:#fbefe8; --muted:#d0b3a6; --line:#47322a;
+  --m:#82a9ff; --m-soft:#1f2c55; --f:#ff7fb6; --f-soft:#4a1c33; --v:#41d6c3; --v-soft:#0f3b37; --p:#ff9d5e; --p-soft:#4a2714;
+  --d:#b99aff; --d-soft:#34265c; --t:#f5c84a; --t-soft:#3f3210; --q:#5cc4f5; --q-soft:#0f3347;
+  --accent:#ff9b6b; --accent-soft:#4a2617;
+  --good:#4ade80; --good-soft:#133a24; --warn:#fbbf24; --warn-soft:#3d2f0f; --bad:#f87171; --bad-soft:#4a1818; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55}
+.wrap{max-width:920px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+.k-m{--c:var(--m);--s:var(--m-soft)} .k-f{--c:var(--f);--s:var(--f-soft)} .k-v{--c:var(--v);--s:var(--v-soft)}
+.k-p{--c:var(--p);--s:var(--p-soft)} .k-d{--c:var(--d);--s:var(--d-soft)} .k-t{--c:var(--t);--s:var(--t-soft)} .k-q{--c:var(--q);--s:var(--q-soft)}
+
+.hero{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.hero h1{font-size:clamp(2.2rem,7vw,3.9rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{display:inline-block;padding:0 .16em;border-radius:.2em}
+.hero h1 .a{background:var(--m-soft);color:var(--m);transform:rotate(-2deg)}
+.hero h1 .b{background:var(--f-soft);color:var(--f);transform:rotate(1.5deg)}
+.hero h1 .c{background:var(--p-soft);color:var(--p);transform:rotate(-1deg)}
+.hero p{max-width:64ch;color:var(--muted)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.1rem}
+.chip{padding:7px 14px;border-radius:999px;background:var(--s,var(--accent-soft));color:var(--c,var(--accent))}
+.op{color:var(--muted)}
+
+.learn{display:flex;flex-direction:column;gap:22px}
+.learn h2{font-size:1.75rem}
+.table-scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 8px;width:100%;min-width:540px}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:left;padding:0 14px}
+td{padding:11px 14px;background:var(--s)}
+td:first-child{border-radius:12px 0 0 12px;font-weight:700;color:var(--c);white-space:nowrap}
+td:last-child{border-radius:0 12px 12px 0}
+td b{color:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{font-size:1.12rem}
+.card .ex{font-style:italic;color:var(--muted)}
+.card.attn{border-color:var(--warn);background:var(--warn-soft)}
+.card.attn h3{color:var(--warn)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.qcol{background:var(--s);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.qcol h3{color:var(--c);font-size:1.15rem}
+.qcol ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.qcol b{color:var(--c)}
+.qwords{display:flex;flex-wrap:wrap;gap:8px}
+.qwords span{padding:6px 12px;border-radius:999px;background:var(--s);color:var(--c);font-weight:700;font-family:var(--display)}
+
+.quiz{background:var(--surface);border-radius:24px;padding:22px;border:3px solid var(--accent-soft);display:flex;flex-direction:column;gap:18px}
+.quiz-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.quiz-head h2{font-size:1.75rem}
+.counter{font-family:var(--display);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--line);font-size:.7rem;display:grid;place-items:center;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot.cur{outline:3px solid var(--accent);outline-offset:1px}
+.dot.r1{background:var(--good);color:#fff} .dot.r2{background:var(--warn);color:#fff} .dot.r0{background:var(--bad);color:#fff}
+.sentence{font-size:clamp(1.2rem,3.4vw,1.55rem);font-family:var(--display);font-weight:500;line-height:1.4;min-height:2.9em}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px dashed var(--accent);text-align:center;color:var(--accent);font-weight:800;padding:0 .2em}
+.blank.ok{border-bottom-style:solid;border-color:var(--good);color:var(--good)}
+.blank.shown{border-bottom-style:solid;border-color:var(--bad);color:var(--bad)}
+.who{font-size:.9rem;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{font:inherit;font-family:var(--display);font-weight:700;font-size:1.08rem;padding:12px 6px;border-radius:14px;border:2px solid var(--c);background:var(--s);color:var(--c);cursor:pointer;transition:transform .12s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.opt:disabled{cursor:default;opacity:.35}
+.opt.wrong{opacity:.35;text-decoration:line-through}
+.opt.right{opacity:1;background:var(--good);border-color:var(--good);color:#fff}
+.feedback{border-radius:14px;padding:12px 16px;font-weight:700;display:flex;flex-direction:column;gap:6px}
+.feedback.ok{background:var(--good-soft);color:var(--good)}
+.feedback.hint{background:var(--warn-soft);color:var(--fg);border:2px solid var(--warn)}
+.feedback.no{background:var(--bad-soft);color:var(--bad)}
+.feedback small{font-weight:400;color:var(--fg)}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-family:var(--display);padding:11px 22px;border-radius:999px;border:none;background:var(--accent);color:var(--surface);cursor:pointer;font-size:1rem}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.report{display:flex;flex-direction:column;gap:18px}
+.score{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.big{font-family:var(--display);font-weight:800;font-size:4rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.big small{font-size:1.4rem;color:var(--muted)}
+.verdict{font-size:1.12rem;font-weight:700}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.t{border-radius:14px;padding:12px 14px;background:var(--s);display:flex;flex-direction:column;gap:2px}
+.t b{font-family:var(--display);font-size:1.6rem;font-variant-numeric:tabular-nums;color:var(--c)}
+.t span{font-size:.85rem}
+.mist{display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.mist li{border-left:6px solid var(--c);background:var(--s);border-radius:0 12px 12px 0;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.mist .q{font-weight:700}
+.mist .meta{font-size:.92rem;color:var(--muted)}
+.mist .meta s{color:var(--bad)} .mist .meta strong{color:var(--good)}
+.advice{background:var(--accent-soft);border-radius:14px;padding:14px 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--s);border-left:6px solid var(--c);border-radius:0 16px 16px 0;padding:14px 16px}
+.step h3{font-size:1.15rem;color:var(--c);margin-bottom:4px}
+.step p{margin-top:4px}
+.num{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.2rem}
+.step.goal{border:3px solid var(--c);border-left-width:6px;box-shadow:0 6px 0 var(--s)}
+.ex{font-family:var(--display);font-size:1.05rem}
+b.s{color:var(--m)} b.v{color:var(--v)} b.o{color:var(--f)}
+.note{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-weight:600}
+.task{font-size:clamp(1.1rem,3vw,1.35rem);font-family:var(--display);line-height:1.4}
+.task b{color:var(--accent)}
+.opts{grid-template-columns:1fr!important}
+.opt{text-align:left;padding:12px 16px;font-size:1.02rem}
+.wform{display:flex;gap:10px;flex-wrap:wrap}
+#win{flex:1 1 260px;min-width:0;font:inherit;font-family:var(--display);font-size:1.1rem;padding:12px 14px;border-radius:14px;border:2px solid var(--v);background:var(--v-soft);color:var(--fg)}
+#win:focus{outline:3px solid var(--accent);outline-offset:1px}
+#win:disabled{opacity:.6}
+.kbd{display:flex;gap:8px;flex-wrap:wrap}
+.key{font:inherit;font-family:var(--display);font-weight:700;font-size:1.1rem;width:44px;height:40px;border-radius:10px;border:2px solid var(--p);background:var(--p-soft);color:var(--p);cursor:pointer}
+.key:disabled{opacity:.4;cursor:default}
+.navrow{justify-content:space-between}
+.btn:disabled{opacity:.4;cursor:default}
+button.dot{border:none;font-family:inherit;cursor:pointer;padding:0}
+button.dot:disabled{cursor:default;opacity:.55}
+.dot.w:not(.r1):not(.r2):not(.r0){background:var(--p-soft);color:var(--p)}
+.sep{font-size:.9rem;margin:0 4px;align-self:center}
+.k-good{--c:var(--good);--s:var(--good-soft)} .k-mid{--c:var(--warn);--s:var(--warn-soft)}
+.feedback small{display:block;margin-top:6px}
+.report h3{font-size:1.3rem}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.wcard{background:var(--s);border-top:6px solid var(--c);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.wcard h3{font-size:1.05rem;color:var(--c)}
+.ps{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:2px dashed var(--accent);background:var(--accent-soft);border-radius:16px;padding:16px}
+.ps h3{font-size:1.1rem;color:var(--accent);margin-bottom:6px}
+.ps p{margin-top:6px}
+.ps-tag{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--surface);background:var(--accent);border-radius:12px;padding:6px 10px;transform:rotate(-4deg)}
+
+.task .who{color:var(--muted);font-weight:600}
+.wform .pre{align-self:center;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--m);flex:0 0 auto}
+.hero h1{font-size:clamp(1.9rem,6vw,3.3rem)}
+
+.opts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.opt{text-align:center}
+.sentence .inf{font-size:.8em;color:var(--muted);font-style:italic}
+.name-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--m-soft);border-radius:14px;padding:10px 14px}
+.name-row label{font-family:var(--display);font-weight:700;color:var(--m)}
+#sname{flex:1 1 200px;min-width:0;font:inherit;padding:9px 12px;border-radius:10px;border:2px solid var(--m);background:var(--surface);color:var(--fg)}
+.rname{font-family:var(--display);font-weight:700;font-size:1.2rem;color:var(--m)}
+.step s{color:var(--bad)}
+.table-scroll table{min-width:0;font-size:.92rem}
+.table-scroll th,.table-scroll td{padding:8px 7px}
+@media (max-width:480px){.table-scroll table{font-size:.7rem}.table-scroll th{letter-spacing:0;font-size:.6rem}.table-scroll th,.table-scroll td{padding:7px 3px}.table-scroll td:first-child{padding-left:6px}}
+
+.timeline{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px}
+.tl-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}
+.tl-lab{font-family:var(--display);font-weight:800;color:var(--c);background:var(--s);border-radius:999px;padding:5px 10px;text-align:center;font-size:.9rem}
+.tl-bar{border-bottom:3px solid var(--line);padding-bottom:6px;font-family:var(--display);}
+.wave{color:var(--m);font-weight:700;text-decoration:underline wavy var(--m);text-underline-offset:6px}
+.pt{color:var(--f);font-weight:800;margin-left:45%}
+@media (max-width:480px){.tl-row{grid-template-columns:1fr}.pt{margin-left:30%}}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rcard{background:var(--s);border-top:6px solid var(--c);border-radius:16px;padding:14px 16px}
+.rcard h3{color:var(--c);font-size:1.15rem;margin:0 0 6px}
+.rcard p{margin:4px 0;font-size:.95rem;line-height:1.5}
+.pair{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--display);font-size:1.05rem;margin:4px 0}
+.pair b{color:var(--c)}
+.say{font:inherit;font-size:.85rem;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:2px 10px;cursor:pointer}
+.say:hover{background:var(--c);color:#fff}
+.dev{color:var(--muted);font-size:.9rem}
+.fam{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fam span{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:.92rem}
+.fam span b{color:var(--accent)}
+.listen{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 12px}
+.listen button{font:inherit;font-weight:700;font-size:1.05rem;border:3px solid var(--v);background:var(--v-soft);color:var(--fg);border-radius:14px;padding:10px 16px;cursor:pointer}
+.badge{margin:4px auto 14px;max-width:300px;border:4px double var(--fg);border-radius:6px;background:#fff;color:#1d1d2b;text-align:center;padding:14px 10px;font-family:var(--display);box-shadow:0 6px 0 var(--accent-soft);transform:rotate(-1.5deg)}
+.badge .nm{font-weight:800;font-size:1.15rem}.badge .rl{margin-top:4px}.badge .ct{margin-top:4px;font-weight:700;color:#7a2fd0}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lvl{font:inherit;text-align:left;cursor:pointer;background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.lvl:hover{border-color:var(--accent);transform:translateY(-2px)}
+.lvl b{font-family:var(--display);font-size:1.05rem}.lvl span{font-size:.92rem;color:var(--muted)}.lvl em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--accent)}
+.lvl.all{background:var(--accent-soft);border-color:var(--accent)}
+.lvltabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;position:sticky;top:0;z-index:5;background:var(--surface);padding:6px 0}
+.lt{font:inherit;font-size:.85rem;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+.lt.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tip{background:var(--warn-soft);border-left:6px solid var(--warn);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.95rem}
+
+.stm{color:#2563eb;font-weight:800}
+.end{color:#db2777;font-weight:800;background:#fce7f3;border-radius:4px;padding:0 2px}
+.aux{color:#059669;font-weight:800;background:#d1fae5;border-radius:4px;padding:0 3px}
+.learn b,.feedback small b,.mist b{color:#db2777;font-weight:800;background:#fce7f3;border-radius:4px;padding:0 2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;margin:6px 0}
+.legend>span{padding:2px 8px;border-radius:999px;background:var(--surface);border:2px solid var(--line)}
+
+.wbox{display:flex;flex-direction:column;gap:8px;background:var(--accent-soft);border-radius:16px;padding:12px 14px}
+.wbox label{font-weight:700;font-size:.92rem}
+.wrow{display:flex;gap:8px;flex-wrap:wrap}
+.wrow input{flex:1 1 200px;min-width:0;font:inherit;font-size:1.15rem;padding:10px 12px;border-radius:12px;border:3px solid var(--accent);background:var(--surface);color:var(--fg)}
+.wrow input:disabled{border-color:var(--good);color:var(--good);font-weight:700}
+.wkeys{display:flex;flex-wrap:wrap;gap:6px}
+.wk{font:inherit;font-weight:700;min-width:36px;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Objectif Diplomatie 1 · Unité 2 · Grammaire (p. 21–22) · Décrire une personne</div>
+    <h1><span class="a">C'est</span> ou <span class="b">il est</span> ? 👀</h1>
+    <p>To describe or present someone, French uses <b>c'est</b> or <b>il / elle est</b>. The secret: <b>look after the verb</b>. Four short levels, <b>16 questions</b>. In every level you first <b>① choose</b>, then <b>② write</b> the same answers yourself.</p>
+    <div class="formula"><span class="chip k-m">c'est + noun group</span><span class="chip k-f">il est + adjective / profession</span><span class="chip k-v">plural</span><span class="chip k-t">all together</span></div>
+  </header>
+  <section class="learn"><h2>Why is it like this? 🔎</h2>
+    <div class="legend">🎨 <span><span class="stm">c'est / ce sont</span></span><span><span class="end">il / elle est · ils / elles sont</span></span><span><b>the word after the verb</b></span></div>
+    <div class="rules">
+      <div class="rcard k-t"><h3>Compare ⚖️</h3>
+        <div class="pair"><span>C'est un avocat.</span> <button class="say" onclick="speak('C\'est un avocat.')">🔊</button></div><div class="pair"><span>Il est avocat.</span> <button class="say" onclick="speak('Il est avocat.')">🔊</button></div>
+        <p><span class="stm">C'est</span> + <b>un</b> avocat · <span class="end">Il est</span> + <b>avocat</b>: the same person, two different structures. The word after the verb decides.</p></div>
+      <div class="rcard k-m"><h3><span class="stm">C'est / Ce sont</span> + noun group</h3>
+        <div class="pair"><span>C'est un avocat.</span> <button class="say" onclick="speak('C\'est un avocat.')">🔊</button></div><div class="pair"><span>C'est une juge exigeante.</span> <button class="say" onclick="speak('C\'est une juge exigeante.')">🔊</button></div><div class="pair"><span>C'est mon professeur.</span> <button class="say" onclick="speak('C\'est mon professeur.')">🔊</button></div><div class="pair"><span>Ce sont des journalistes.</span> <button class="say" onclick="speak('Ce sont des journalistes.')">🔊</button></div>
+        <p>A noun with an <b>article</b> or a <b>possessive</b>, or a <b>name</b>.</p></div>
+      <div class="rcard k-f"><h3><span class="end">Il / Elle est</span> + adjective</h3>
+        <div class="pair"><span>Il est grand et sympathique.</span> <button class="say" onclick="speak('Il est grand et sympathique.')">🔊</button></div><div class="pair"><span>Elle est brune et sérieuse.</span> <button class="say" onclick="speak('Elle est brune et sérieuse.')">🔊</button></div><div class="pair"><span>Ils sont compétents.</span> <button class="say" onclick="speak('Ils sont compétents.')">🔊</button></div></div>
+      <div class="rcard k-v"><h3><span class="end">Il / Elle est</span> + profession</h3>
+        <div class="pair"><span>Il est avocat.</span> <button class="say" onclick="speak('Il est avocat.')">🔊</button></div><div class="pair"><span>Elle est juge.</span> <button class="say" onclick="speak('Elle est juge.')">🔊</button></div><div class="pair"><span>Ils sont diplomates.</span> <button class="say" onclick="speak('Ils sont diplomates.')">🔊</button></div>
+        <p><b>No article</b> after il est with a profession.</p></div>
+      <div class="rcard k-m"><h3>1 · Look after the verb 👀</h3>
+        <p><b>un, une, des, le, la</b> · <b>mon, ma</b> · a <b>name</b> → <span class="stm">c'est / ce sont</span></p>
+        <div class="pair"><span>C'est un homme élégant.</span> <button class="say" onclick="speak('C\'est un homme élégant.')">🔊</button></div><div class="pair"><span>C'est Carlo Baccini.</span> <button class="say" onclick="speak('C\'est Carlo Baccini.')">🔊</button></div>
+        <p>An <b>adjective</b> or a <b>profession alone</b> → <span class="end">il / elle est</span></p></div>
+      <div class="rcard k-f"><h3>2 · Plural 👥</h3>
+        <p>Plural noun group → <span class="stm">ce sont</span> · adjective or profession → <span class="end">ils / elles sont</span></p>
+        <div class="pair"><span>Ce sont des fonctionnaires.</span> <button class="say" onclick="speak('Ce sont des fonctionnaires.')">🔊</button></div><div class="pair"><span>Ils sont fonctionnaires.</span> <button class="say" onclick="speak('Ils sont fonctionnaires.')">🔊</button></div></div>
+      <div class="rcard k-t"><h3>⚠️ Watch out! (English trap)</h3>
+        <p>« He is a lawyer » is <b>not</b> <s>Il est un avocat</s>.</p>
+        <p>Say <b>Il est avocat</b> or <b>C'est un avocat</b>. Same for <s>Elle est une juge</s> → <b>Elle est juge</b> / <b>C'est une juge</b>.</p></div>
+    </div>
+    <h2 style="margin-top:18px">French in your English 🇫🇷 → 🇬🇧</h2>
+    <div class="rules">
+      <div class="rcard k-v"><h3>sympathique ≠ sympathetic 🙂</h3>
+        <p>A false friend: <b>sympathique</b> means <b>nice, friendly</b>. « Sympathetic » (understanding your pain) is <i>compatissant</i>.</p></div>
+      <div class="rcard k-m"><h3>fonctionnaire → function 🏛️</h3>
+        <p>A <b>fonctionnaire</b> holds a <i>fonction</i> (a post) in the State: a civil servant. Same family as English <b>function</b>, <b>functionary</b>.</p></div>
+      <div class="rcard k-f"><h3>élégant, compétent, sérieux 👔</h3>
+        <p>Many adjectives came to English almost unchanged: <b>élégant → elegant</b>, <b>compétent → competent</b>, <b>sérieux → serious</b>.</p></div>
+    </div></section>
+  <section class="quiz" aria-live="polite">
+    <div class="name-row"><label for="sname">👤 Your name</label><input id="sname" maxlength="60" autocomplete="off" placeholder="Write your name before you start"></div>
+    <div class="quiz-head"><h2 id="qtitle">Choose your level</h2><div class="counter" id="counter"></div></div>
+    <div class="lvltabs" id="lvltabs"></div>
+    <div class="dots" id="dots"></div>
+    <div id="stage"></div>
+  </section>
+</div>
+<script>
+let frVoice=null;function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'))||null}
+if(typeof speechSynthesis!=='undefined'){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t,p){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=0.8;u.pitch=p||1;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u)}
+const RULES = {"cest": {"k": "k-m", "name": "C'est / ce sont + article, possessive or name"}, "ilest": {"k": "k-f", "name": "Il / elle est + adjective or profession alone"}, "plur": {"k": "k-v", "name": "Plural: ce sont + noun group · ils / elles sont + adjective / profession"}, "mix": {"k": "k-t", "name": "Look after the verb: all together"}};
+const ALLSECS = [{"id": "l1", "name": "🥉 Niveau 1 · C'est + noun group", "icon": "🥉", "learn": "After the verb: un, une, le, la, mon, ma or a name → c'est."}, {"id": "l2", "name": "🥈 Niveau 2 · Il / elle est", "icon": "🥈", "learn": "After the verb: an adjective or a profession alone → il / elle est."}, {"id": "l3", "name": "👥 Niveau 3 · Plural", "icon": "👥", "learn": "Ce sont + des… · ils / elles sont + adjective or profession."}, {"id": "l4", "name": "⭐ Niveau 4 · All together", "icon": "⭐", "learn": "Look after the verb, choose the structure, and avoid the English trap."}];
+let SECS = ALLSECS;
+const Q = [{"s": "Voici M. Mehta. ___ un juge très respecté.", "a": "C'est", "r": "cest", "o": {"Il est": "Look after the verb: un → an article → c'est.", "Elle est": "Look after the verb: un juge → c'est (and M. Mehta is a man).", "Ce sont": "Ce sont is for a plural (des…). Here: un juge."}, "why": "Look after the verb: <b>un</b> juge → <span class=\"stm\">C'est</span>.", "sec": "l1"}, {"s": "___ Anne Leclerc, la nouvelle attachée culturelle.", "a": "C'est", "r": "cest", "o": {"Elle est": "Look after the verb: Anne Leclerc, a name → c'est.", "Il est": "Look after the verb: a name → c'est.", "Ce sont": "One person: c'est, not ce sont."}, "why": "Look after the verb: a <b>name</b> → <span class=\"stm\">C'est</span>.", "sec": "l1"}, {"s": "Tu connais ce monsieur ? ___ mon professeur de droit.", "a": "C'est", "r": "cest", "o": {"Il est": "Look after the verb: mon, a possessive → c'est.", "Il est un": "Look after the verb: mon professeur → c'est.", "Ce sont": "Ce sont is for a plural (mes professeurs)."}, "why": "Look after the verb: <b>mon</b> professeur → <span class=\"stm\">C'est</span>.", "sec": "l1"}, {"s": "Regarde cette femme : ___ une diplomate très élégante.", "a": "c'est", "r": "cest", "o": {"elle est": "Look after the verb: une → an article → c'est.", "il est": "Look after the verb: une diplomate → c'est.", "ce sont": "Ce sont is for a plural. Here: une diplomate."}, "why": "Look after the verb: <b>une</b> diplomate → <span class=\"stm\">C'est</span>.", "sec": "l1"}, {"s": "Mme Iyer ? ___ très sérieuse au travail.", "a": "Elle est", "r": "ilest", "o": {"C'est": "Look after the verb: sérieuse, an adjective → elle est.", "Il est": "Mme Iyer is a woman: elle.", "C'est une": "No noun after the verb, only an adjective → elle est."}, "why": "Look after the verb: an <b>adjective</b> → <span class=\"end\">Elle est</span>.", "sec": "l2"}, {"s": "Rahul ? ___ avocat à la Cour suprême.", "a": "Il est", "r": "ilest", "o": {"C'est": "Look after the verb: avocat alone, no article → il est.", "Il est un": "English trap! « He is a lawyer » = il est avocat, no article.", "Elle est": "Rahul is a man: il."}, "why": "Look after the verb: <b>avocat</b> alone → <span class=\"end\">Il est</span>.", "sec": "l2"}, {"s": "La consule ? ___ grande et souriante.", "a": "Elle est", "r": "ilest", "o": {"C'est": "Look after the verb: grande, an adjective → elle est.", "Il est": "La consule is a woman: elle.", "C'est une": "No noun after the verb, only adjectives → elle est."}, "why": "Look after the verb: <b>adjectives</b> → <span class=\"end\">Elle est</span>.", "sec": "l2"}, {"s": "M. Moreau ? ___ ambassadeur au Japon.", "a": "Il est", "r": "ilest", "o": {"Il est un": "English trap! No article: il est ambassadeur.", "C'est": "Look after the verb: ambassadeur alone → il est.", "C'est un": "There is no un in the sentence: ambassadeur alone → il est."}, "why": "Look after the verb: <b>ambassadeur</b> alone → <span class=\"end\">Il est</span>.", "sec": "l2"}, {"s": "Ces deux hommes ? ___ des fonctionnaires du ministère.", "a": "Ce sont", "r": "plur", "o": {"Ils sont": "Look after the verb: des → a plural noun group → ce sont.", "C'est": "Plural noun group (des…) → ce sont.", "Ils sont des": "Look after the verb: des fonctionnaires → ce sont."}, "why": "Look after the verb: <b>des</b> fonctionnaires → <span class=\"stm\">Ce sont</span>.", "sec": "l3"}, {"s": "Ces deux hommes ? ___ fonctionnaires.", "a": "Ils sont", "r": "plur", "o": {"Ce sont": "Look after the verb: fonctionnaires alone, no article → ils sont.", "Ils sont des": "No article: profession alone → ils sont fonctionnaires.", "Il est": "Two men: plural, ils sont."}, "why": "Look after the verb: <b>fonctionnaires</b> alone → <span class=\"end\">Ils sont</span>.", "sec": "l3"}, {"s": "Les interprètes ? ___ très compétentes.", "a": "Elles sont", "r": "plur", "o": {"Ce sont": "Look after the verb: compétentes, an adjective → elles sont.", "Elle est": "Les interprètes: plural → elles sont.", "Ils sont": "compétentes (-es) tells you they are women: elles."}, "why": "Look after the verb: an <b>adjective</b>, plural → <span class=\"end\">Elles sont</span>.", "sec": "l3"}, {"s": "Ce sont des collègues de Lyon. ___ des juristes.", "a": "Ce sont", "r": "plur", "o": {"Ils sont": "Look after the verb: des juristes → ce sont.", "Ils sont des": "Look after the verb: des → ce sont.", "C'est": "Plural noun group → ce sont."}, "why": "Look after the verb: <b>des</b> juristes → <span class=\"stm\">Ce sont</span>.", "sec": "l3"}, {"s": "« She is a lawyer. » → ___ avocate.", "a": "Elle est", "r": "mix", "o": {"Elle est une": "English trap! No article: elle est avocate.", "C'est": "After the verb: avocate alone → elle est.", "C'est une": "There is no une in the sentence → elle est avocate."}, "why": "English trap: « a » disappears → <span class=\"end\">Elle est</span> avocate.", "sec": "l4"}, {"s": "Voici Mme Okafor. ___ notre nouvelle directrice.", "a": "C'est", "r": "mix", "o": {"Elle est": "Look after the verb: notre, a possessive → c'est.", "Il est": "Look after the verb: notre directrice → c'est.", "Ce sont": "One person: c'est."}, "why": "Look after the verb: <b>notre</b> directrice → <span class=\"stm\">C'est</span>.", "sec": "l4"}, {"s": "Vos voisins ? ___ très sympathiques !", "a": "Ils sont", "r": "mix", "o": {"Ce sont": "Look after the verb: sympathiques, an adjective → ils sont.", "C'est": "Plural + adjective → ils sont.", "Ce sont des": "No noun after the verb, only an adjective → ils sont."}, "why": "Look after the verb: an <b>adjective</b>, plural → <span class=\"end\">Ils sont</span>.", "sec": "l4"}, {"s": "Tu vois ce monsieur ? ___ Carlos, le traducteur.", "a": "C'est", "r": "mix", "o": {"Il est": "Look after the verb: Carlos, a name → c'est.", "Ce sont": "One person: c'est.", "Elle est": "Look after the verb: a name → c'est."}, "why": "Look after the verb: a <b>name</b> → <span class=\"stm\">C'est</span>.", "sec": "l4"}];
+const VERDICTS = ["Excellent ! 🎉 You look after the verb like a pro.", "Bien ! 👍 Look at your errors below.", "Read the rule cards again (look after the verb!), then try again. 💪"];
+const TWOSTEP = true;
+const ADVICE = "Then describe a colleague to your neighbour: « C'est … Il / Elle est … »";
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+let order,i,res,view="q";
+function groupShuffle(arr){const g={};arr.forEach((q,k)=>{const id=q.g===undefined?'_'+k:q.g;(g[id]=g[id]||[]).push(q)});return shuffle(Object.values(g)).flat()}
+function start(){order=SECS.map(S=>{const L=Q.filter(q=>q.sec===S.id);if(typeof TWOSTEP!=='undefined'&&TWOSTEP){const B=S.keep?L:shuffle(L);return B.map(q=>({...q,w:false,ph:1})).concat(B.map(q=>({...q,w:true,ph:2})))}return S.keep?L:shuffle(L.filter(q=>!q.w)).concat(shuffle(L.filter(q=>q.w)))}).flat().map(q=>({...q,o:{...q.o}})).map(q=>({...q,opts:shuffle([q.a,...Object.keys(q.o)])}));res=order.map(()=>({picks:[],done:false,st:null}));i=0;view="q";show()}
+const frontier=()=>{const k=res.findIndex(r=>!r.done);return k<0?order.length-1:k};
+const allDone=()=>res.every(r=>r.done);
+function dots(){const f=frontier();$("dots").innerHTML=order.map((_,k)=>{const r=res[k];let c="dot";if(r.done)c+=r.st===1?" r1":r.st===2?" r2":" r0";if(k===i&&view==="q")c+=" cur";const can=r.done||k===f;const sep=k>0&&order[k].sec!==order[k-1].sec?`<span class="sep">${SECS.find(S=>S.id===order[k].sec).icon}</span>`:(k>0&&order[k].ph===2&&order[k-1].ph===1?`<span class="sep">✍️</span>`:"");return sep+`<button class="${c}" ${can?"":"disabled"} data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join("");
+ document.querySelectorAll("#dots .dot").forEach(b=>b.onclick=()=>{i=+b.dataset.k;view="q";show()})}
+function blankHtml(q,r){if(!q.s.includes("___"))return q.s;const cls=r.done?(r.st===0?"blank shown":"blank ok"):"blank";return q.s.replace("___",`<span class="${cls}">${r.done?q.a:"?"}</span>`)}
+function show(){const q=order[i],r=res[i],R=RULES[q.r];$("qtitle").textContent=SECS.find(S=>S.id===q.sec).name+(q.ph===1?" · ① Choose":q.ph===2?" · ② Write":"");$("counter").textContent=`${i+1} / ${order.length}`;dots();
+ const long=q.opts.some(x=>x.length>20);
+ const remaining=q.opts.filter(o=>!r.picks.includes(o));
+ let fb="";const wrong=r.picks.filter(p=>p!==q.a);
+ if(!r.done&&wrong.length){fb=`<div class="feedback hint">Not quite: « ${wrong[wrong.length-1]} ». <small>${q.o[wrong[wrong.length-1]]}</small><small><b>Think again and try another answer.</b></small></div>`}
+ if(r.done){if(r.st===1)fb=`<div class="feedback ok">Très bien ! <small>${q.why}</small></div>`;
+  else if(r.st===2)fb=`<div class="feedback ok">Oui, c'est ça ! <small>Your first choice « ${wrong[0]} »: ${q.o[wrong[0]]}</small><small>${q.why}</small></div>`;
+  else fb=`<div class="feedback no">The answer is « ${q.a} ». ${wrong.map(w=>`<small>You chose « ${w} »: ${q.o[w]}</small>`).join("")}<small><b>Rule:</b> ${q.why}</small></div>`}
+ $("stage").innerHTML=`${q.card?q.card:""}<p class="sentence">${blankHtml(q,r)}</p>
+  ${q.w?`<div class="wbox"><label for="win">${q.ph===2?"✍️ Now write it yourself (same answer you chose before)":"✍️ Write your answer"}</label><div class="wrow"><input id="win" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write the missing word(s)" ${r.done?"disabled":""} value="${(r.done?q.a:(r.picks[r.picks.length-1]||"")).replace(/"/g,"&quot;")}"><button class="btn" id="wchk" ${r.done?"disabled":""}>Check ✔</button></div><div class="wkeys">${["é","è","ê","à","ç","ô","î","'"].map(k=>`<button class="wk" data-k="${k}" ${r.done?"disabled":""}>${k}</button>`).join("")}</div></div>`:""}
+  <div class="opts" style="${q.w?"display:none;":""}${long?"grid-template-columns:1fr":""}">${q.opts.map(o=>{let c="opt "+R.k;if(r.picks.includes(o)&&o!==q.a)c+=" wrong";if(r.done&&o===q.a)c+=" right";const dis=r.done||r.picks.includes(o);return `<button class="${c}" ${dis?"disabled":""} data-o="${o.replace(/"/g,"&quot;")}" style="${long?"text-align:left;padding:12px 16px":""}">${o}</button>`}).join("")}</div>
+  <div id="fb">${fb}</div>
+  <div class="actions navrow">
+   <button class="btn ghost" id="prev" ${i===0?"disabled":""}>← Previous</button>
+   ${i<order.length-1?`<button class="btn" id="next" ${r.done?"":"disabled"}>Next →</button>`:""}
+   ${allDone()?`<button class="btn" id="rep">See my results</button>`:""}
+  </div>`;
+ document.querySelectorAll("#stage .opt").forEach(b=>b.onclick=()=>pick(b.dataset.o));
+ if(q.w&&!r.done){const w=$("win");w.focus();const go=()=>{const v=w.value;if(v.trim())typed(v)};$("wchk").onclick=go;w.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  let cs=w.value.length,ce=w.value.length;const keep=()=>{if(document.activeElement===w){cs=w.selectionStart;ce=w.selectionEnd}};["keyup","click","select","input","focus","touchend","mouseup"].forEach(ev=>w.addEventListener(ev,()=>setTimeout(keep,0)));
+  document.querySelectorAll(".wk").forEach(k=>{k.onpointerdown=e=>e.preventDefault();k.onmousedown=e=>e.preventDefault();k.onclick=()=>{if(document.activeElement===w){cs=w.selectionStart;ce=w.selectionEnd}const a=Math.min(cs,w.value.length),b=Math.min(ce,w.value.length);w.value=w.value.slice(0,a)+k.dataset.k+w.value.slice(b);w.focus();w.selectionStart=w.selectionEnd=cs=ce=a+k.dataset.k.length}})}
+ $("prev").onclick=()=>{i--;show()};
+ if($("next"))$("next").onclick=()=>{i++;show()};
+ if($("rep"))$("rep").onclick=report;
+ const n=$("next")||$("rep");if(r.done&&n&&!q.w)n.focus()}
+function pick(o){const q=order[i],r=res[i];if(r.done||r.picks.includes(o))return;r.picks.push(o);
+ const left=q.w?[0,0,0]:q.opts.filter(x=>!r.picks.includes(x));
+ if(o===q.a){r.done=true;r.st=r.picks.length===1?1:2}
+ else if(r.picks.length>=2||left.length===1){r.done=true;r.st=0}
+ show()}
+function report(){view="r";dots();$("qtitle").textContent="Vos résultats"+((($("sname")||{}).value||"").trim()?" · "+$("sname").value.trim():"");$("counter").textContent="Résultats";
+ const g=s=>res.filter(r=>r.st===s).length,pts=g(1)+g(2)*0.5,pct=Math.round(pts/order.length*100);
+ const by={};order.forEach((q,k)=>{by[q.r]=by[q.r]||{n:0,first:0};by[q.r].n++;if(res[k].st===1)by[q.r].first++});
+ const strong=Object.entries(by).filter(([k,v])=>v.first===v.n).map(([k,v])=>`<li class="k-good"><span class="q">✔ ${RULES[k].name}</span><span class="meta">${v.n} / ${v.n} right first time</span></li>`);
+ const part=Object.entries(by).filter(([k,v])=>v.first<v.n&&v.first/v.n>=.5).map(([k,v])=>`<li class="k-mid"><span class="q">◐ ${RULES[k].name}</span><span class="meta">${v.first} / ${v.n} right first time, nearly there</span></li>`);
+ const weak=Object.entries(by).sort((a,b)=>a[1].first/a[1].n-b[1].first/b[1].n)[0];
+ const errs=order.map((q,k)=>({q,r:res[k]})).filter(x=>x.r.st!==1);
+ const verdict=pct>=90?VERDICTS[0]:pct>=70?VERDICTS[1]:VERDICTS[2];
+ $("stage").innerHTML=`<div class="report">
+  <div class="score"><div class="big">${pts}<small> / ${order.length}</small></div><p class="verdict">${verdict}</p></div>
+  <div class="tally"><div class="t" style="--c:var(--good);--s:var(--good-soft)"><b>${g(1)}</b><span>right first time</span></div><div class="t" style="--c:var(--warn);--s:var(--warn-soft)"><b>${g(2)}</b><span>right on second try (½ point)</span></div><div class="t" style="--c:var(--bad);--s:var(--bad-soft)"><b>${g(0)}</b><span>to review</span></div></div>
+  <h3>Points forts</h3>
+  ${strong.length||part.length?`<ul class="mist">${strong.join("")}${part.join("")}</ul>`:`<p class="meta">Keep going: every rule below is worth one more look.</p>`}
+  <h3>Erreurs à revoir</h3>
+  ${errs.length?`<ul class="mist">${errs.map(({q,r})=>{const w=r.picks.filter(p=>p!==q.a);return `<li class="${RULES[q.r].k}"><span class="q">${q.s.includes("___")?q.s.replace("___","<u>"+q.a+"</u>"):q.s+" → <u>"+q.a+"</u>"}</span>${w.map(x=>`<span class="meta">You chose <s>${x}</s>: ${q.o[x]}</span>`).join("")}<span class="meta"><b>Rule (${RULES[q.r].name}):</b> ${q.why}</span></li>`}).join("")}</ul>`:`<p class="meta">No errors. Parfait !</p>`}
+  <p class="advice">${errs.length?`<b>Your rule to practise:</b> ${RULES[weak[0]].name}. ${ADVICE}`:`<b>Parfait !</b> ${ADVICE}`}</p>
+  <div class="actions"><button class="btn ghost" id="review">← Review my answers</button><button class="btn ghost" id="pick2">🎯 Choose another level</button><button class="btn" id="again">Try again (new order)</button></div></div>`;
+ $("review").onclick=()=>{i=0;view="q";show()};$("again").onclick=start;$("pick2").onclick=showPicker}
+
+function tabs(cur){$("lvltabs").innerHTML=`<span style="align-self:center;font-weight:700;font-size:.85rem">🎯 Level:</span>`+ALLSECS.map(S=>`<button class="lt ${cur===S.id?"on":""}" data-id="${S.id}" title="${S.learn}">${S.icon} ${S.id.slice(1)}</button>`).join("")+`<button class="lt ${cur==="all"?"on":""}" data-id="all">⭐ All</button><button class="lt ${cur==="menu"?"on":""}" data-id="menu">☰ Menu</button>`;
+ document.querySelectorAll(".lt").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(id==="menu"){showPicker();return}pickLevel(id)})}
+function pickLevel(id){SECS=id==="all"?ALLSECS:ALLSECS.filter(S=>S.id===id);start();tabs(id);document.querySelector(".quiz").scrollIntoView({behavior:"smooth"})}
+function showPicker(){view="p";tabs("menu");$("qtitle").textContent="Choose your level 🎯";$("counter").textContent="";$("dots").innerHTML="";
+ const n=id=>Q.filter(q=>q.sec===id).length;
+ $("stage").innerHTML=`<p class="sentence" style="font-size:1rem">Each level trains one thing. Do them in order, or pick the one you need.</p><div class="lvls">${ALLSECS.map(S=>`<button class="lvl" data-id="${S.id}"><b>${S.name}</b><span>${S.learn}</span><em>${n(S.id)} questions</em></button>`).join("")}<button class="lvl all" data-id="all"><b>⭐ All levels</b><span>Everything: all the levels, one after the other.</span><em>${Q.length} questions</em></button></div>`;
+ document.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>pickLevel(b.dataset.id))}
+showPicker();
+const norm=t=>t.replace(/[’‘`]/g,"'").replace(/[.!?,;:«»"…]/g," ").replace(/\s+/g," ").replace(/\s*'\s*/g,"'").trim().toLowerCase();
+const noAcc=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"");
+function diag(q,v){const n=norm(v),acc=(q.acc||[q.a]).map(norm);
+ for(const k of Object.keys(q.o)){if(norm(k)===n)return q.o[k]}
+ if(acc.some(a=>noAcc(a)===noAcc(n)))return "Almost! Check the accents: compare each letter with an accent (é, è, à…).";
+ const a=norm(q.a);
+ if(/\bpas\b/.test(a)&&!/\bpas\b/.test(n))return "pas is missing: the negation is a sandwich, ne … pas.";
+ if(/(^|\s)(ne |n')/.test(a)&&!/(^|\s)(ne |n')/.test(n))return "ne (or n') is missing before the verb.";
+ if(/(^|\s)ne [aeiouéèêh]/.test(n))return "Before a vowel or a silent h, ne becomes n'.";
+ if(n.split(" ").length!==a.split(" ").length)return "Count the words: something is missing or extra. "+(q.gh||"");
+ return q.gh||"Look again at the rule card for this point.";}
+function typed(v){const q=order[i],r=res[i];if(r.done)return;const n=norm(v);
+ if(r.picks.map(norm).includes(n))return;
+ const ok=(q.acc||[q.a]).map(norm).includes(n);
+ if(!ok){q.o[v.trim()]=diag(q,v)}
+ pick(ok?q.a:v.trim())}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.preventDefault();speak(b.dataset.say,+(b.dataset.pitch||1))}});
+let AUTOSAY=true;try{AUTOSAY=localStorage.getItem("autosay")!=="0"}catch(e){}
+const _showA=show;let _lastAuto=-1,_spokenDone={};
+show=function(){_showA();if(typeof view!=="undefined"&&view!=="q")return;const q=order[i],r=res[i];if(!q||!AUTOSAY)return;
+ if(r.done&&!_spokenDone[i]){_spokenDone[i]=1;const me=document.querySelector(".chat [data-me]");speak(q.a.replace(/<[^>]+>/g,""),me?+(me.dataset.pitch||1):(typeof PG!=="undefined"&&PG?(PG==="m"?0.85:1.25):1));return}
+ if(i!==_lastAuto){_lastAuto=i;const th=[...document.querySelectorAll(".chat .bb.them [data-say]")].pop();if(th)setTimeout(()=>speak(th.dataset.say,+(th.dataset.pitch||1)),250)}};
+function autoBtn(){const b=document.getElementById("autosay");if(b)b.textContent=AUTOSAY?"🔊 Voices: on":"🔇 Voices: off"}
+document.addEventListener("click",e=>{if(e.target.id==="autosay"){AUTOSAY=!AUTOSAY;try{localStorage.setItem("autosay",AUTOSAY?"1":"0")}catch(x){}autoBtn();if(!AUTOSAY&&"speechSynthesis" in window)speechSynthesis.cancel()}});
+
+</script>
+</body>
+</html>
