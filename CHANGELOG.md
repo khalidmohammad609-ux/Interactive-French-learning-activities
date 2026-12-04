@@ -1,7 +1,7 @@
 # Changelog
 
 ## 4 Dec 2026 (new app)
-- ⬆️ Upgrade « Il est avocat, elle est avocate » to the 13 Nov standard (issue #9): rule cards with 🔊, « French in your English », colour-coded endings, 4 levels (+e · -eur/-teur/-e · présenter un collègue · all together) with level menu and level bar, ① Choose then ② Write in every level, accent keys, name field. Same link: /a/il-est-avocat-elle-est-avocate.
+- ⬆️ Upgrade « Il est avocat, elle est avocate »: reverted the same day at Dr. Khalid's request (the rebuild changed the core logic of the activity). The uploaded original is live again, same link and settings.
 - New app: a newer GitHub version of an activity can replace one uploaded from the master page; the upload's settings (title, 🙈 hidden, 🎬 videos, 📧 email) and its link stay.
 
 ## v1.1 — 19 Nov 2026
