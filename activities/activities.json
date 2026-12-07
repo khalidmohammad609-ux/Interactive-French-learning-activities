@@ -43,5 +43,32 @@
     "for": "A1 · LLB sem 3",
     "file": "badge-des-institutions.html",
     "updated": "2026-12-04T14:00:00Z"
+  },
+  {
+    "id": "qcm-bienvenue-a-luxembourg-bruxelles",
+    "title": "QCM · Bienvenue à Luxembourg & Bruxelles",
+    "emoji": "🇪🇺",
+    "topic": "Compréhension écrite: Luxembourg (Unité 4) & Bruxelles (Unité 3) · 8 levels by theme",
+    "for": "A1–A2",
+    "file": "qcm-bienvenue-a-luxembourg-bruxelles.html",
+    "updated": "2026-12-07T12:00:00Z"
+  },
+  {
+    "id": "cod-ou-coi",
+    "title": "COD ou COI ?",
+    "emoji": "🎯",
+    "topic": "le, la, l', les / lui, leur · the pronoun before the verb",
+    "for": "A1–A2",
+    "file": "cod-ou-coi.html",
+    "updated": "2026-12-07T12:00:00Z"
+  },
+  {
+    "id": "negation-au-passe-compose",
+    "title": "Négation au passé composé",
+    "emoji": "🚫",
+    "topic": "ne + auxiliaire + pas + participe · Unité 4",
+    "for": "A1–A2",
+    "file": "negation-au-passe-compose.html",
+    "updated": "2026-12-07T12:00:00Z"
   }
 ]

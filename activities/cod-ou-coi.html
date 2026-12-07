@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COD ou COI ?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #fdf6ec; color: #1a2238; line-height: 1.55;
+    padding: 20px 14px 70px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  header {
+    text-align: center; padding: 22px; border-radius: 20px;
+    background: linear-gradient(135deg, #6c5ce7, #8e7bff); color: #fff;
+    box-shadow: 0 10px 24px rgba(108,92,231,.28); margin-bottom: 20px;
+  }
+  header .eyebrow { font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; opacity: .85; font-weight: 700; }
+  header h1 { font-size: 1.9rem; margin: 6px 0; }
+  header p { opacity: .92; }
+
+  .prompt {
+    font-size: 1.2rem; font-weight: 700; text-align: center;
+    background: #fbf3e6; border: 1px dashed #e2d6c2; border-radius: 12px;
+    padding: 18px; margin-bottom: 18px;
+  }
+  .verb { color: #6c5ce7; text-decoration: underline; text-underline-offset: 3px; }
+
+  .qstep { margin-bottom: 16px; }
+  .qstep.locked { opacity: .35; pointer-events: none; }
+  .label { font-size: .9rem; font-weight: 700; margin-bottom: 8px; color: #5a6072; }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt {
+    flex: 1 1 140px; border: 2px solid #e2d6c2; background: #fff;
+    border-radius: 12px; padding: 12px; font-size: 1rem; font-weight: 600;
+    color: #1a2238; cursor: pointer; text-align: center;
+  }
+  .opt.correct { border-color: #2f9e91; background: #d8f0ec; color: #1c6b62; }
+  .opt.wrong { border-color: #e94f64; background: #fde0e4; color: #a52a3c; }
+
+  .feedback { margin-top: 10px; border-radius: 10px; padding: 12px; font-size: .9rem; }
+  .feedback.ok { background: #d8f0ec; border: 1px solid #2f9e91; color: #1c6b62; }
+  .feedback.no { background: #fde0e4; border: 1px solid #e94f64; color: #a52a3c; }
+  .feedback b { display: block; margin-bottom: 2px; }
+
+  .slot {
+    min-height: 50px; border: 2px dashed #f2b134; border-radius: 12px;
+    background: #fffdf5; display: flex; flex-wrap: wrap; gap: 6px;
+    align-items: center; justify-content: center; padding: 10px;
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 10px;
+  }
+  .slot .ph { color: #c7bda8; font-weight: 500; font-size: .9rem; }
+  .token { background: #fff; border: 1px solid #f2b134; border-radius: 8px; padding: 5px 10px; }
+
+  .buildrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .word {
+    border: 2px solid #e2d6c2; background: #fff; border-radius: 10px;
+    padding: 9px 13px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #1a2238;
+  }
+  .word.picked { opacity: .3; pointer-events: none; }
+
+  .minireset { margin-top: 8px; font-size: .82rem; color: #6c5ce7; background: none; border: none; cursor: pointer; text-decoration: underline; display: block; }
+
+  .btn {
+    width: 100%; margin-top: 14px; border: none; border-radius: 12px;
+    padding: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #6c5ce7, #8e7bff);
+  }
+  .btn.green { background: linear-gradient(135deg, #2f9e91, #3fb8a8); }
+  .k-cod{--c:#e94f64;--s:#fff0f2}.k-coi{--c:#2f9e91;--s:#e9f8f5}.k-pos{--c:#6c5ce7;--s:#f1efff}.k-all{--c:#c98a10;--s:#fffaf0}
+
+.verb{color:#6c5ce7}
+.opts .opt:disabled{cursor:default}
+.btn:disabled,.minireset:disabled{opacity:.4;cursor:default}
+:root{--k1:#6c5ce7;--k1s:#ece9ff}
+
+/* ---- 13 Nov standard kit ---- */
+.kq{background:#fff;color:#1d1b33;border-radius:22px;padding:18px;border:3px solid var(--k1,#7c3aed);box-shadow:0 14px 30px -22px rgba(30,20,90,.55);display:flex;flex-direction:column;gap:14px;font-family:inherit}
+.kq h2{font-size:1.45rem;margin:0}
+.khead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kcount{font-weight:800;color:var(--k1,#7c3aed);font-variant-numeric:tabular-nums}
+.kname{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--k1s,#efe7ff);border-radius:14px;padding:10px 14px}
+.kname label{font-weight:800;color:var(--k1,#7c3aed)}
+#sname{flex:1 1 200px;min-width:0;font:inherit;font-size:1rem;padding:9px 12px;border-radius:10px;border:2px solid var(--k1,#7c3aed);background:#fff;color:#1d1b33}
+.kgen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kgen>span{font-weight:700}
+.gen{font:inherit;font-weight:700;border:3px solid #ddd6f3;background:#fff;color:#1d1b33;border-radius:999px;padding:6px 14px;cursor:pointer}
+.gen.on{border-color:var(--k1,#7c3aed);background:var(--k1s,#efe7ff)}
+.lvltabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:2px solid #f0ecfb}
+.lt{font:inherit;font-size:.85rem;font-weight:700;border:2px solid #e4def7;background:#fff;color:#1d1b33;border-radius:999px;padding:6px 12px;cursor:pointer}
+.lt.on{background:var(--k1,#7c3aed);border-color:var(--k1,#7c3aed);color:#fff}
+.klvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.klvl{font:inherit;text-align:left;cursor:pointer;background:var(--s,#fff);border:3px solid var(--c,#e4def7);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#1d1b33}
+.klvl:hover{transform:translateY(-2px)}
+.klvl b{font-size:1.05rem;color:var(--c,#1d1b33)}.klvl span{font-size:.92rem;color:#5b5873}.klvl em{font-style:normal;font-size:.8rem;font-weight:800;color:var(--k1,#7c3aed)}
+.klvl.all{background:linear-gradient(120deg,#fff1f8,#eef6ff,#f0fff6);border-color:var(--k1,#7c3aed)}
+.kdots{display:flex;flex-wrap:wrap;gap:6px}
+.kdot{width:26px;height:26px;border-radius:50%;border:none;background:#ece8f6;font:inherit;font-size:.72rem;font-weight:800;color:#6b6788;cursor:pointer;padding:0}
+.kdot:disabled{cursor:default;opacity:.5}
+.kdot.w{box-shadow:inset 0 0 0 2px #f59e0b}
+.kdot.cur{outline:3px solid var(--k1,#7c3aed);outline-offset:1px}
+.kdot.r1{background:#16a34a;color:#fff}.kdot.r2{background:#f59e0b;color:#fff}.kdot.r0{background:#dc2626;color:#fff}
+.kphase{align-self:flex-start;font-weight:800;border-radius:999px;padding:4px 12px;font-size:.9rem}
+.kphase.c{background:#dbeafe;color:#1d4ed8}.kphase.w{background:#fef3c7;color:#b45309}
+.kfb{border-radius:14px;padding:12px 16px;font-weight:600;line-height:1.5}
+.kfb.ok{background:#dcfce7;color:#166534}.kfb.hint{background:#fff7e6;color:#1d1b33;border:2px solid #f59e0b}.kfb.no{background:#fee2e2;color:#991b1b}
+.kfb small{display:block;font-weight:400;color:#1d1b33;margin-top:4px}
+.kact{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.kbtn{font:inherit;font-weight:800;padding:11px 22px;border-radius:999px;border:none;background:var(--k1,#7c3aed);color:#fff;cursor:pointer;font-size:1rem}
+.kbtn.ghost{background:#fff;color:var(--k1,#7c3aed);border:2px solid var(--k1,#7c3aed)}
+.kbtn:disabled{opacity:.4;cursor:default}
+.kbtn:focus-visible,.kdot:focus-visible,.lt:focus-visible,.klvl:focus-visible,.wk:focus-visible{outline:3px solid #111;outline-offset:2px}
+.wkeys{display:flex;flex-wrap:wrap;gap:6px}
+.wk{font:inherit;font-weight:800;min-width:40px;height:38px;border-radius:10px;border:2px solid #f59e0b;background:#fff7e6;color:#b45309;cursor:pointer}
+.kin{flex:1 1 240px;min-width:0;font:inherit;font-size:1.1rem;padding:11px 13px;border-radius:12px;border:3px solid #f59e0b;background:#fff;color:#1d1b33}
+.kin:disabled{border-color:#16a34a;color:#166534;font-weight:700}
+.krow{display:flex;gap:8px;flex-wrap:wrap}
+.kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.kopts{grid-template-columns:1fr}}
+.kopt{font:inherit;font-weight:700;font-size:1.02rem;padding:12px 14px;border-radius:14px;border:2px solid var(--c,#c7d2fe);background:var(--s,#eef2ff);color:#1d1b33;cursor:pointer;text-align:left}
+.kopt:disabled{cursor:default;opacity:.45}.kopt.wrong{opacity:.45;text-decoration:line-through}.kopt.right{opacity:1;background:#16a34a;border-color:#16a34a;color:#fff}
+.krep{display:flex;flex-direction:column;gap:16px}
+.kbig{font-size:3.6rem;font-weight:900;line-height:1;color:var(--k1,#7c3aed);font-variant-numeric:tabular-nums}.kbig small{font-size:1.3rem;color:#6b6788}
+.ktally{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ktally div{border-radius:14px;padding:10px 14px;background:#f4f1fd}.ktally b{display:block;font-size:1.6rem}
+.ktally .a b{color:#16a34a}.ktally .b b{color:#f59e0b}.ktally .c b{color:#dc2626}
+.kstrong{display:flex;flex-wrap:wrap;gap:8px}.kstrong span{background:#dcfce7;color:#166534;border-radius:999px;padding:6px 12px;font-weight:700}
+.kmist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kmist li{border-left:6px solid #dc2626;background:#fff5f5;border-radius:0 12px 12px 0;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
+.kmist li.r2{border-color:#f59e0b;background:#fffaf0}
+.kmist .m{font-size:.92rem;color:#5b5873}.kmist s{color:#dc2626}.kmist strong{color:#16a34a}
+.need{background:#fff7e6;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;font-weight:700}
+.say{font:inherit;font-size:.85rem;border:2px solid var(--c,var(--k1,#7c3aed));background:#fff;color:var(--c,var(--k1,#7c3aed));border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:middle}
+.say:hover{background:var(--c,var(--k1,#7c3aed));color:#fff}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rcard{background:var(--s,#f4f1fd);border-top:6px solid var(--c,#7c3aed);border-radius:16px;padding:14px 16px;color:#1d1b33}
+.rcard h3{color:var(--c,#7c3aed);font-size:1.12rem;margin:0 0 6px}
+.rcard p{margin:5px 0;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem;margin:6px 0}
+.legend>span{padding:3px 10px;border-radius:999px;background:#fff;border:2px solid #e4def7}
+.stm{color:#2563eb;font-weight:800}
+.end{color:#db2777;font-weight:800;background:#fce7f3;border-radius:4px;padding:0 2px}
+.aux{color:#059669;font-weight:800;background:#d1fae5;border-radius:4px;padding:0 3px}
+.ksec{display:flex;flex-direction:column;gap:12px;margin:26px 0}
+.ksec>h2{font-size:1.6rem;margin:0}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Grammaire · Objectif Diplomatie</div>
+    <h1>COD ou COI ?</h1>
+    <p>Follow the logic and build the full French answer: first <b>① choose</b> (tap the words), then <b>② write</b> the same answers.</p>
+  </header>
+
+<div class="ksec"><h2>Why is it like this? 🔎</h2>
+ <div class="legend">🎨 <span style="color:#e94f64;font-weight:800">COD · le la l' les</span><span style="color:#2f9e91;font-weight:800">COI · lui leur</span><span><span class="verb" style="color:#6c5ce7;font-weight:700">the object to replace</span></span><span><b style="color:#c98a10">key point</b></span></div>
+ <div class="rules">
+  <div class="rcard" style="--c:#e94f64;--s:#fde0e4"><h3>1 · COD: no preposition 🎯</h3>
+   <p>The verb takes its object <b>directly</b>: it answers <b>whom? / what?</b></p>
+   <p>Il regarde <u>l'agenda</u>. → Il <b>le</b> regarde. <button class="say" data-say="Il regarde l'agenda. Il le regarde.">🔊</button></p>
+   <p>Pronouns: <b>le</b> (masc.) · <b>la</b> (fem.) · <b>les</b> (plural) · <b>l'</b> before a vowel: je <b>l'</b>aime, je <b>l'</b>écoute. <button class="say" data-say="je l'aime, je l'écoute">🔊</button></p></div>
+  <div class="rcard" style="--c:#2f9e91;--s:#d8f0ec"><h3>2 · COI: à + a person 📞</h3>
+   <p>The verb reaches the person through <b>à</b>: parler <b>à</b>, téléphoner <b>à</b>, écrire <b>à</b>, répondre <b>à</b>…</p>
+   <p>Il parle <u>à Jeanne</u>. → Il <b>lui</b> parle. <button class="say" data-say="Il parle à Jeanne. Il lui parle.">🔊</button></p>
+   <p>Pronouns: <b>lui</b> (one person, man <b>or</b> woman) · <b>leur</b> (several people, never with -s). <button class="say" data-say="lui, leur">🔊</button></p></div>
+  <div class="rcard" style="--c:#6c5ce7;--s:#ece9ff"><h3>3 · Position: right before the verb 📍</h3>
+   <p>The pronoun jumps <b>in front of the conjugated verb</b>, even when other words follow it.</p>
+   <p>Tu offres un cadeau à Marie ? → Oui, je <b>lui</b> offre un cadeau. <button class="say" data-say="Oui, je lui offre un cadeau.">🔊</button></p>
+   <p>⚠️ English puts it after: « I give <i>her</i> a present ». French: je <b>lui</b> offre…</p></div>
+  <div class="rcard" style="--c:#c98a10;--s:#fff8e6"><h3>4 · Never guess: 4 steps 🪜</h3>
+   <p>① <b>Identify</b> the object to replace. ② <b>Direct or indirect?</b> Is there « <b>à</b> » before it? ③ <b>Gender, number, person</b> of that object. ④ <b>Choose</b> the pronoun and put it <b>before the verb</b>.</p>
+   <p>⚠️ <b>les</b> (COD) ≠ <b>leur</b> (COI): « je les aime » but « je leur parle ».</p></div>
+ </div>
+ <h2>French in your English 🇫🇷 → 🇬🇧</h2>
+ <div class="rules">
+  <div class="rcard" style="--c:#6c5ce7;--s:#f1efff"><h3>pronom → pronoun</h3><p>Latin <i>pro nomen</i> = « in place of the name ». A pronoun stands for the noun, so you don't repeat it.</p></div>
+  <div class="rcard" style="--c:#e94f64;--s:#fff0f2"><h3>objet → object</h3><p>Latin <i>objectum</i>, « thrown in front » (<i>ob</i> + <i>jacere</i>): what the action is thrown at.</p></div>
+  <div class="rcard" style="--c:#2f9e91;--s:#e9f8f5"><h3>téléphoner → telephone</h3><p>Greek <i>tēle</i> « far » + <i>phōnē</i> « voice »: you speak <b>to</b> someone far away, so téléphoner <b>à</b> → COI.</p></div>
+  <div class="rcard" style="--c:#c98a10;--s:#fffaf0"><h3>répondre → respond</h3><p>Latin <i>respondere</i>. You respond <b>to</b> someone: répondre <b>à</b> → COI, like in English « to ».</p></div>
+ </div>
+</div>
+<section class="kq" id="practice" aria-live="polite">
+  <div class="kname"><label for="sname">👤 Your first name</label><input id="sname" maxlength="40" autocomplete="off" placeholder="Write your first name"></div>
+  <div class="kgen"><span>Je suis…</span><button class="gen" data-g="m">👨🏽 un étudiant</button><button class="gen" data-g="f">👩🏽 une étudiante</button><button class="gen" id="autosay" type="button">🔊 Voice: on</button></div>
+  <div class="khead"><h2 id="qtitle">Choose your level</h2><div class="kcount" id="kcount"></div></div>
+  <div class="lvltabs" id="lvltabs"></div>
+  <div class="kdots" id="kdots"></div>
+  <div id="stage"></div>
+</section>
+</div>
+<script>
+const ALLSECS = [
+ {
+  "id": "l1",
+  "icon": "🎯",
+  "tab": "COD",
+  "k": "k-cod",
+  "name": "🎯 Niveau 1 · COD: le, la, l', les",
+  "learn": "No preposition → direct object → le · la · l' · les, before the verb."
+ },
+ {
+  "id": "l2",
+  "icon": "📞",
+  "tab": "COI",
+  "k": "k-coi",
+  "name": "📞 Niveau 2 · COI: lui, leur",
+  "learn": "à + a person → indirect object → lui · leur, before the verb."
+ },
+ {
+  "id": "l3",
+  "icon": "📦",
+  "tab": "Longer",
+  "k": "k-pos",
+  "name": "📦 Niveau 3 · Longer sentences",
+  "learn": "Something else comes after the verb: the pronoun still goes right before the verb."
+ },
+ {
+  "id": "l4",
+  "icon": "⭐",
+  "tab": "Together",
+  "k": "k-all",
+  "name": "⭐ Niveau 4 · All together",
+  "learn": "COD and COI mixed: follow the 4 steps every time."
+ }
+];
+const Q = [
+ {
+  "sec": "l1",
+  "q": "@@N, tu aimes <span class=\"verb\">le chocolat</span> ?",
+  "s": "@@N, tu aimes le chocolat ?",
+  "type": "COD",
+  "why": "« aimer » takes no preposition → COD. « le chocolat » is masculine singular.",
+  "pronoun": "l'",
+  "answer": [
+   "Oui,",
+   "je",
+   "l'",
+   "aime",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "l'",
+   "lui",
+   "aime",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je l'aime.",
+  "say": "Oui, je l'aime."
+ },
+ {
+  "sec": "l2",
+  "q": "@@N, tu peux téléphoner <span class=\"verb\">au journaliste</span> ?",
+  "s": "@@N, tu peux téléphoner au journaliste ?",
+  "type": "COI",
+  "why": "« téléphoner <b>à</b> » someone → COI. It refers to one person.",
+  "pronoun": "lui",
+  "answer": [
+   "Oui,",
+   "je",
+   "lui",
+   "téléphone",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "lui",
+   "le",
+   "téléphone",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, je lui téléphone.",
+  "say": "Oui, je lui téléphone."
+ },
+ {
+  "sec": "l1",
+  "q": "@@N, tu aimes <span class=\"verb\">tes cours</span> ?",
+  "s": "@@N, tu aimes tes cours ?",
+  "type": "COD",
+  "why": "« aimer » takes no preposition → COD. « tes cours » is masculine plural.",
+  "pronoun": "les",
+  "answer": [
+   "Oui,",
+   "je",
+   "les",
+   "aime",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "les",
+   "leur",
+   "aime",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je les aime.",
+  "say": "Oui, je les aime."
+ },
+ {
+  "sec": "l2",
+  "q": "Le chef parle <span class=\"verb\">à ses conseillers</span> ?",
+  "s": "Le chef parle à ses conseillers ?",
+  "type": "COI",
+  "why": "« parler <b>à</b> » someone → COI. It refers to several people.",
+  "pronoun": "leur",
+  "answer": [
+   "Oui,",
+   "il",
+   "leur",
+   "parle",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "il",
+   "leur",
+   "les",
+   "parle",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, il leur parle.",
+  "say": "Oui, il leur parle."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, tu aimes <span class=\"verb\">le campus</span> ?",
+  "s": "@@N, tu aimes le campus ?",
+  "type": "COD",
+  "why": "« aimer » takes no preposition → COD. « le campus » is masculine singular.",
+  "pronoun": "l'",
+  "answer": [
+   "Oui,",
+   "je",
+   "l'",
+   "aime",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "l'",
+   "lui",
+   "aime",
+   "écris",
+   "."
+  ],
+  "a": "Oui, je l'aime.",
+  "say": "Oui, je l'aime."
+ },
+ {
+  "sec": "l2",
+  "q": "@@N, tu écris <span class=\"verb\">à ta sœur</span> ?",
+  "s": "@@N, tu écris à ta sœur ?",
+  "type": "COI",
+  "why": "« écrire <b>à</b> » someone → COI. It refers to one person.",
+  "pronoun": "lui",
+  "answer": [
+   "Oui,",
+   "je",
+   "lui",
+   "écris",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "lui",
+   "la",
+   "écris",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, je lui écris.",
+  "say": "Oui, je lui écris."
+ },
+ {
+  "sec": "l1",
+  "q": "@@N, vous connaissez <span class=\"verb\">le directeur</span> ?",
+  "s": "@@N, vous connaissez le directeur ?",
+  "type": "COD",
+  "why": "« connaître » takes no preposition → COD. The object is masculine singular.",
+  "pronoun": "le",
+  "answer": [
+   "Oui,",
+   "je",
+   "le",
+   "connais",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "le",
+   "lui",
+   "connais",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je le connais.",
+  "say": "Oui, je le connais."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, tu invites <span class=\"verb\">tes amis</span> ?",
+  "s": "@@N, tu invites tes amis ?",
+  "type": "COD",
+  "why": "« inviter » takes no preposition → COD. The object is plural.",
+  "pronoun": "les",
+  "answer": [
+   "Oui,",
+   "je",
+   "les",
+   "invite",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "les",
+   "leur",
+   "invite",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je les invite.",
+  "say": "Oui, je les invite."
+ },
+ {
+  "sec": "l2",
+  "q": "@@N, tu réponds <span class=\"verb\">au professeur</span> ?",
+  "s": "@@N, tu réponds au professeur ?",
+  "type": "COI",
+  "why": "« répondre <b>à</b> » someone → COI. It refers to one person.",
+  "pronoun": "lui",
+  "answer": [
+   "Oui,",
+   "je",
+   "lui",
+   "réponds",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "lui",
+   "le",
+   "réponds",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, je lui réponds.",
+  "say": "Oui, je lui réponds."
+ },
+ {
+  "sec": "l1",
+  "q": "@@N, vous regardez <span class=\"verb\">la télévision</span> ?",
+  "s": "@@N, vous regardez la télévision ?",
+  "type": "COD",
+  "why": "« regarder » takes no preposition → COD. The object is feminine singular.",
+  "pronoun": "la",
+  "answer": [
+   "Oui,",
+   "je",
+   "la",
+   "regarde",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "la",
+   "lui",
+   "regarde",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je la regarde.",
+  "say": "Oui, je la regarde."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, tu parles <span class=\"verb\">à tes collègues</span> ?",
+  "s": "@@N, tu parles à tes collègues ?",
+  "type": "COI",
+  "why": "« parler <b>à</b> » someone → COI. It refers to several people.",
+  "pronoun": "leur",
+  "answer": [
+   "Oui,",
+   "je",
+   "leur",
+   "parle",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "leur",
+   "les",
+   "parle",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, je leur parle.",
+  "say": "Oui, je leur parle."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, tu prépares <span class=\"verb\">le rapport</span> ?",
+  "s": "@@N, tu prépares le rapport ?",
+  "type": "COD",
+  "why": "« préparer » takes no preposition → COD. The object is masculine singular.",
+  "pronoun": "le",
+  "answer": [
+   "Oui,",
+   "je",
+   "le",
+   "prépare",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "le",
+   "lui",
+   "prépare",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je le prépare.",
+  "say": "Oui, je le prépare."
+ },
+ {
+  "sec": "l3",
+  "q": "@@N, tu offres un cadeau <span class=\"verb\">à Marie</span> ?",
+  "s": "@@N, tu offres un cadeau à Marie ?",
+  "type": "COI",
+  "why": "« offrir <b>à</b> » someone → COI. It refers to one person.",
+  "pronoun": "lui",
+  "answer": [
+   "Oui,",
+   "je",
+   "lui",
+   "offre",
+   "un",
+   "cadeau",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "lui",
+   "la",
+   "offre",
+   "un",
+   "cadeau",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, je lui offre un cadeau.",
+  "say": "Oui, je lui offre un cadeau."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, vous aidez <span class=\"verb\">les étudiants</span> ?",
+  "s": "@@N, vous aidez les étudiants ?",
+  "type": "COD",
+  "why": "« aider » takes no preposition → COD. The object is plural.",
+  "pronoun": "les",
+  "answer": [
+   "Oui,",
+   "je",
+   "les",
+   "aide",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "les",
+   "leur",
+   "aide",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je les aide.",
+  "say": "Oui, je les aide."
+ },
+ {
+  "sec": "l3",
+  "q": "@@N, tu envoies un mail <span class=\"verb\">au ministre</span> ?",
+  "s": "@@N, tu envoies un mail au ministre ?",
+  "type": "COI",
+  "why": "« envoyer <b>à</b> » someone → COI. It refers to one person.",
+  "pronoun": "lui",
+  "answer": [
+   "Oui,",
+   "je",
+   "lui",
+   "envoie",
+   "un",
+   "mail",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "lui",
+   "le",
+   "envoie",
+   "un",
+   "mail",
+   "regarde",
+   "."
+  ],
+  "a": "Oui, je lui envoie un mail.",
+  "say": "Oui, je lui envoie un mail."
+ },
+ {
+  "sec": "l1",
+  "q": "@@N, tu écoutes <span class=\"verb\">la radio</span> ?",
+  "s": "@@N, tu écoutes la radio ?",
+  "type": "COD",
+  "why": "« écouter » takes no preposition → COD. The object is feminine singular, and the verb starts with a vowel → l'.",
+  "pronoun": "l'",
+  "answer": [
+   "Oui,",
+   "je",
+   "l'",
+   "écoute",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "l'",
+   "lui",
+   "écoute",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je l'écoute.",
+  "say": "Oui, je l'écoute."
+ },
+ {
+  "sec": "l3",
+  "q": "@@N, tu demandes de l'aide <span class=\"verb\">à tes voisins</span> ?",
+  "s": "@@N, tu demandes de l'aide à tes voisins ?",
+  "type": "COI",
+  "why": "« demander <b>à</b> » someone → COI. It refers to several people.",
+  "pronoun": "leur",
+  "answer": [
+   "Oui,",
+   "je",
+   "leur",
+   "demande",
+   "de",
+   "l'aide",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "leur",
+   "les",
+   "demande",
+   "de",
+   "l'aide",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je leur demande de l'aide.",
+  "say": "Oui, je leur demande de l'aide."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, vous rencontrez <span class=\"verb\">l'ambassadeur</span> ?",
+  "s": "@@N, vous rencontrez l'ambassadeur ?",
+  "type": "COD",
+  "why": "« rencontrer » takes no preposition → COD. The object is masculine singular, and the verb starts with a consonant → le.",
+  "pronoun": "le",
+  "answer": [
+   "Oui,",
+   "je",
+   "le",
+   "rencontre",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "le",
+   "lui",
+   "rencontre",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je le rencontre.",
+  "say": "Oui, je le rencontre."
+ },
+ {
+  "sec": "l3",
+  "q": "@@N, tu souhaites bonne chance <span class=\"verb\">à ton équipe</span> ?",
+  "s": "@@N, tu souhaites bonne chance à ton équipe ?",
+  "type": "COI",
+  "why": "« souhaiter <b>à</b> » someone → COI. « ton équipe » is one group (singular) → lui.",
+  "pronoun": "lui",
+  "answer": [
+   "Oui,",
+   "je",
+   "lui",
+   "souhaite",
+   "bonne",
+   "chance",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "lui",
+   "la",
+   "souhaite",
+   "bonne",
+   "chance",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je lui souhaite bonne chance.",
+  "say": "Oui, je lui souhaite bonne chance."
+ },
+ {
+  "sec": "l4",
+  "q": "@@N, tu comprends <span class=\"verb\">la leçon</span> ?",
+  "s": "@@N, tu comprends la leçon ?",
+  "type": "COD",
+  "why": "« comprendre » takes no preposition → COD. The object is feminine singular.",
+  "pronoun": "la",
+  "answer": [
+   "Oui,",
+   "je",
+   "la",
+   "comprends",
+   "."
+  ],
+  "pool": [
+   "Oui,",
+   "je",
+   "la",
+   "lui",
+   "comprends",
+   "parle",
+   "."
+  ],
+  "a": "Oui, je la comprends.",
+  "say": "Oui, je la comprends."
+ }
+];
+const TWOSTEP = true;
+const PERSONA = true;
+const VERDICTS = ["Excellent ! 🎉 You follow the COD / COI logic every time.", "Bien ! 👍 Look at the errors below: was there an « à »?", "Read the rule cards again, then try one level at a time. 💪"];
+const ADVICE_END = "Remember: « à » + person = COI (lui, leur), no preposition = COD (le, la, l', les), and the pronoun always comes right before the verb.";
+
+const PRON={COD:['me','te','le','la',"l'",'les','nous','vous'],COI:['me','te','lui','leur','nous','vous']};
+const words=s=>norm(s).replace(/'/g,"' ").split(' ').filter(Boolean);
+function typeStep(q,box,cb){const to=box.querySelector('#typeOpts');to.innerHTML='';
+ ['COD','COI'].forEach(t=>{const b=document.createElement('button');b.className='opt';b.textContent=t==='COD'?'Direct (COD)':'Indirect (COI)';b.onclick=()=>{
+  to.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=t===q.type;b.className='opt '+(ok?'correct':'wrong');
+  if(!ok)to.querySelectorAll('.opt').forEach(x=>{if(x.textContent.indexOf(q.type)>-1)x.className='opt correct'});
+  box.querySelector('#typeFb').innerHTML='<div class="feedback '+(ok?'ok':'no')+'"><b>'+(ok?'Yes ✓ — it\'s a '+q.type+'.':'Not quite — it\'s a '+q.type+'.')+'</b>'+q.why+'</div>';
+  box.querySelector('#s2').classList.remove('locked');cb(ok,t)};to.appendChild(b)})}
+function analyse(q,got){ /* got: array of words */
+ const target=words(q.a),gw=got;if(gw.join(' ')===target.join(' ')||gw.join(' ')===target.slice(1).join(' '))return{ok:true};
+ const p=norm(q.pronoun),verb=words(q.answer[q.answer.indexOf(q.pronoun)+1])[0];
+ const pi=gw.indexOf(p);return{ok:false,pronounOK:pi>-1,placementOK:pi>-1&&gw[pi+1]===verb,usedOther:gw.find(w=>w!==p&&(PRON.COD.concat(PRON.COI)).indexOf(w)>-1)}}
+function hintFor(r){const h=[];
+ if(!r.pronounOK)h.push('The <b>pronoun</b> is wrong'+(r.usedOther?' (« '+escH(r.usedOther)+' »)':'')+' — go back to Step 1: COD → le / la / l\' / les, COI → lui / leur.');
+ else if(!r.placementOK)h.push('The pronoun is right, but its <b>position</b> is wrong — it must come <b>right before the verb</b>.');
+ else h.push('Pronoun and position are right: check the <b>other words</b> (spelling, accents, order).');
+ if(!r.pronounOK&&!r.placementOK)h.push('Also check the position: the pronoun comes <b>before the verb</b>.');return h.join('<br>')}
+const PAGE={
+ ask(q,box,fb,done){let typeOk=null;const tries=[];let built=[],att=0;
+  box.innerHTML='<div class="prompt">'+q.q+' <button class="say" data-say="'+escH(q.s)+'">🔊</button></div>'+
+   '<div class="qstep"><div class="label">Step 1 — Is the object direct (COD) or indirect (COI)?</div><div class="opts" id="typeOpts"></div><div id="typeFb"></div></div>'+
+   '<div class="qstep locked" id="s2"><div class="label">'+(q.ph===2?'Step 2 — Write the full answer (start with « Oui, »).':'Step 2 — Build the answer (tap the words in order).')+'</div><div id="s2b"></div></div>';
+  typeStep(q,box,(ok,t)=>{typeOk=ok;if(!ok)tries.push({val:t,ok:false});const inp=box.querySelector('.kin');if(inp)inp.focus()});
+  const s2=box.querySelector('#s2b');
+  function finish(okBuild){const st=okBuild?((typeOk&&att===0)?1:2):0;done(st,tries)}
+  function judge(gw,val){if(typeOk===null){fb.innerHTML=kfb('hint','First answer Step 1: COD or COI?');return}
+   const r=analyse(q,gw);if(r.ok){tries.push({val:val,ok:true});fb.innerHTML=kfb('ok','🎉 « '+escH(q.a)+' »','Right pronoun, correctly placed <b>before the verb</b>.');lockStep();finish(true);return}
+   att++;tries.push({val:val,ok:false});
+   if(att===1){fb.innerHTML=kfb('hint','Not quite. Hint:',hintFor(r)+(q.ph===2?'':'<br>Tap « ↺ recommencer » and try again.'));return}
+   fb.innerHTML=kfb('no','The correct answer is: « '+escH(q.a)+' »',q.why);lockStep();finish(false)}
+  let lockStep=()=>{};
+  if(q.ph===2){
+   s2.innerHTML='<div class="krow"><input class="kin" id="win" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oui, je …"><button class="btn green" id="wchk" style="width:auto;margin:0">Vérifier ✓</button></div>'+keysHtml();
+   const inp=s2.querySelector('#win');lockStep=()=>{inp.disabled=true;s2.querySelector('#wchk').disabled=true};
+   const go=()=>{if(inp.value.trim())judge(words(inp.value),inp.value.trim())};s2.querySelector('#wchk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  }else{
+   s2.innerHTML='<div class="slot" id="slot"></div><div class="buildrow" id="words"></div><button class="minireset" id="resetBtn">↺ recommencer la phrase</button><button class="btn green" id="checkBtn">Vérifier ✓</button>';
+   const slot=s2.querySelector('#slot'),wr=s2.querySelector('#words');
+   const paint=()=>{slot.innerHTML=built.length?built.map(w=>'<span class="token">'+escH(w)+'</span>').join(''):'<span class="ph">Ta phrase apparaîtra ici…</span>'};
+   const deal=()=>{built=[];wr.innerHTML='';shuffle(q.pool).forEach(w=>{const b=document.createElement('button');b.className='word';b.textContent=w;b.onclick=()=>{built.push(w);b.className='word picked';paint();fb.innerHTML=''};wr.appendChild(b)});paint()};
+   deal();s2.querySelector('#resetBtn').onclick=()=>{deal();fb.innerHTML=''};
+   lockStep=()=>{wr.querySelectorAll('.word').forEach(b=>b.className='word picked');s2.querySelector('#checkBtn').disabled=true;s2.querySelector('#resetBtn').disabled=true};
+   s2.querySelector('#checkBtn').onclick=()=>{if(!built.length){fb.innerHTML=kfb('hint','Tap the words first','Build your sentence, then press Vérifier.');return}judge(words(built.join(' ')),built.join(' ').replace(/ \./g,'.').replace(/' /g,"'"))};
+  }},
+ review(q,r,box,fb){box.innerHTML='<div class="prompt">'+q.q+' <button class="say" data-say="'+escH(q.a)+'">🔊</button></div>';
+  const bad=r.tries.filter(t=>!t.ok).map(t=>escH(t.val));
+  fb.innerHTML=kfb(r.st===1?'ok':r.st===2?'hint':'no',(r.st===1?'✓ ':'')+'« '+escH(q.a)+' » — '+q.type,(bad.length?'You first tried: '+bad.join(' · ')+'<br>':'')+q.why)},
+ line(q){return escH(q.s)}
+};
+
+const $=id=>document.getElementById(id);
+const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plainT=s=>String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
+/* 🔊 the device's French voice */
+let VOICE=null;function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));VOICE=v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let AUTOSAY=true;
+function speak(t){try{t=plainT(t);if(!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VOICE)u.voice=VOICE;u.rate=.9;u.pitch=PG==='f'?1.2:(PG==='m'?.88:1);speechSynthesis.speak(u)}catch(e){}}
+/* typed answers: capitals, spaces, punctuation and curly apostrophes ignored; accents count */
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFC').replace(/[’‘`´ʼ]/g,"'").replace(/[.,!?;:«»"()…–—-]/g,' ').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
+function keysHtml(){return '<div class="wkeys">'+['é','è','ê','à','ç','ô','î',"'"].map(k=>'<button type="button" class="wk" data-k="'+(k==="'"?'&#39;':k)+'">'+k+'</button>').join('')+'</div>'}
+let LASTIN=null;
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('kin'))LASTIN=e.target});
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+/* persona: the student plays themselves */
+let PN='',PG='';try{PN=localStorage.getItem('pname')||'';PG=localStorage.getItem('pgen')||''}catch(e){}
+const cleanName=t=>String(t||'').replace(/[^A-Za-zÀ-ÿऀ-ॿ' -]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+function tok(s){if(typeof s!=='string')return s;return s.replace(/@@N/g,PN||'…').replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>PG==='f'?b:a)}
+function deepTok(x){if(Array.isArray(x))return x.map(deepTok);if(x&&typeof x==='object'){const o={};for(const k in x)o[tok(k)]=deepTok(x[k]);return o}return tok(x)}
+function personaReady(){const n=$('sname');PN=cleanName(n?n.value:PN);if(n)n.value=PN;try{localStorage.setItem('pname',PN)}catch(e){}paintPersona();return PERSONA?(!!PN&&!!PG):true}
+function paintPersona(){document.querySelectorAll('.gen[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===PG))}
+/* levels */
+let SECS=ALLSECS.slice(),order=[],res=[],i=0,view='menu';
+function secQs(id){return Q.filter(q=>q.sec===id)}
+function tabs(){const one=view!=='menu'&&SECS.length===1?SECS[0].id:(view!=='menu'?'all':'');
+ return ALLSECS.map(s=>'<button class="lt'+(one===s.id?' on':'')+'" data-l="'+s.id+'">'+s.icon+' '+escH(s.tab||s.name)+'</button>').join('')+
+ '<button class="lt'+(one==='all'?' on':'')+'" data-l="all">🌈 All levels</button><button class="lt" data-l="menu">☰ Menu</button>'}
+function showPicker(){view='menu';$('lvltabs').innerHTML=tabs();$('kdots').innerHTML='';$('kcount').textContent='';$('qtitle').textContent='Choose your level';
+ const per=TWOSTEP?2:1;
+ $('stage').innerHTML='<div class="klvls">'+ALLSECS.map(s=>'<button class="klvl '+(s.k||'')+'" data-l="'+s.id+'"><b>'+escH(s.name)+'</b><span>'+s.learn+'</span><em>'+secQs(s.id).length*(s.noWrite?1:per)+' questions'+(TWOSTEP&&!s.noWrite?' · ① choose ② write':'')+'</em></button>').join('')+
+ '<button class="klvl all" data-l="all"><b>🌈 All levels</b><span>Every level, one after the other.</span><em>'+ALLSECS.reduce((n,s)=>n+secQs(s.id).length*(s.noWrite?1:per),0)+' questions</em></button></div>'}
+function start(l){
+ if(!personaReady()){view='need';$('stage').innerHTML='<p class="need">✋ First write your first name'+(PERSONA?' and choose « un étudiant » or « une étudiante »':'')+' above. '+(PERSONA?'The sentences will use YOUR name and the right forms for you.':'')+'</p>';$('sname').focus();return}
+ SECS=l==='all'?ALLSECS.slice():ALLSECS.filter(s=>s.id===l);
+ const base=deepTok(Q);order=[];
+ SECS.forEach(s=>{const qs=shuffle(base.filter(q=>q.sec===s.id));qs.forEach(q=>order.push(Object.assign({},q,{ph:1})));if(TWOSTEP&&!s.noWrite)shuffle(qs).forEach(q=>order.push(Object.assign({},q,{ph:2})))});
+ res=order.map(()=>null);i=0;draw();$('lvltabs').scrollIntoView({block:'nearest'})}
+function firstOpen(){const k=res.findIndex(x=>!x);return k<0?order.length-1:k}
+function dotsHtml(){return order.map((q,k)=>{const x=res[k];const c=x?(x.st===1?' r1':x.st===2?' r2':' r0'):'';return '<button class="kdot'+c+(k===i&&view==='q'?' cur':'')+(q.ph===2?' w':'')+'" data-go="'+k+'"'+(k<=firstOpen()?'':' disabled')+' aria-label="Question '+(k+1)+'">'+(k+1)+'</button>'}).join('')}
+function draw(){view='q';$('lvltabs').innerHTML=tabs();const q=order[i],r=res[i];
+ $('qtitle').textContent=SECS.length>1?'🌈 All levels':SECS[0].name;$('kcount').textContent=(i+1)+' / '+order.length;$('kdots').innerHTML=dotsHtml();
+ $('stage').innerHTML=(TWOSTEP&&!SECS.find(s=>s.id===q.sec).noWrite?(q.ph===2?'<span class="kphase w">② Write</span>':'<span class="kphase c">① Choose</span>'):'')+
+  '<div id="qbox"></div><div id="kfb"></div><div class="kact"><button class="kbtn ghost" id="prev"'+(i?'':' disabled')+'>← Previous</button><button class="kbtn" id="knext"'+(r?'':' disabled')+'>'+(i===order.length-1?'See my results 🏁':'Next →')+'</button></div>';
+ if(r)PAGE.review(q,r,$('qbox'),$('kfb'));else PAGE.ask(q,$('qbox'),$('kfb'),done);
+ $('prev').onclick=()=>{i--;draw()};$('knext').onclick=()=>{if(i===order.length-1)report();else{i++;draw()}}}
+function done(st,tries){res[i]={st:st,tries:tries};$('knext').disabled=false;$('kdots').innerHTML=dotsHtml();const q=order[i];if(AUTOSAY&&q.say)setTimeout(()=>speak(q.say),250);$('knext').focus({preventScroll:true})}
+function kfb(kind,title,body){return '<div class="kfb '+kind+'">'+title+(body?'<small>'+body+'</small>':'')+'</div>'}
+function report(){view='rep';$('lvltabs').innerHTML=tabs();$('kdots').innerHTML=dotsHtml();$('qtitle').textContent='Vos résultats';$('kcount').textContent='';
+ const n=order.length,c=s=>res.filter(x=>x&&x.st===s).length,sc=c(1)+c(2)*.5,pct=n?sc/n:0;
+ const strong=SECS.filter(s=>order.some(q=>q.sec===s.id)&&order.every((q,k)=>q.sec!==s.id||(res[k]&&res[k].st===1)));
+ const errs=order.map((q,k)=>[q,res[k]]).filter(p=>!p[1]||p[1].st!==1);
+ const line=q=>PAGE.line?PAGE.line(q):escH(plainT(q.s));
+ $('stage').innerHTML='<div class="krep"><div class="kbig">'+String(sc).replace('.5','½')+' <small>/ '+n+'</small></div>'+
+  '<p style="font-weight:800;font-size:1.1rem;margin:0">'+(pct>=.9?VERDICTS[0]:pct>=.6?VERDICTS[1]:VERDICTS[2])+'</p>'+
+  '<div class="ktally"><div class="a"><b>'+c(1)+'</b>first try</div><div class="b"><b>'+c(2)+'</b>second try</div><div class="c"><b>'+(n-c(1)-c(2))+'</b>answer shown</div></div>'+
+  '<h3>💪 Points forts</h3>'+(strong.length?'<div class="kstrong">'+strong.map(s=>'<span>'+escH(s.name)+'</span>').join('')+'</div>':'<p>No level without mistakes yet: keep going!</p>')+
+  '<h3>🔁 Erreurs à revoir</h3>'+(errs.length?'<ul class="kmist">'+errs.map(p=>{const q=p[0],r=p[1]||{tries:[]};const bad=(r.tries||[]).filter(t=>!t.ok).map(t=>escH(t.val));
+   return '<li class="'+(r.st===2?'r2':'')+'"><b>'+(q.ph===2?'✍️ ':'')+line(q)+'</b><span class="m">'+(bad.length?'You: <s>'+bad.join('</s> · <s>')+'</s> · ':'')+'Right: <strong>'+escH(plainT(q.a))+'</strong></span>'+(q.why?'<span class="m">'+q.why+'</span>':'')+'</li>'}).join('')+'</ul>':'<p>None. Bravo ! 🎉</p>')+
+  (PAGE.extra?PAGE.extra():'')+
+  '<p class="need" style="font-weight:600">'+ADVICE_END+'</p>'+
+  '<div class="kact"><button class="kbtn ghost" data-l="menu">☰ Choose another level</button><button class="kbtn" id="again">↻ Try again</button></div></div>';
+ $('again').onclick=()=>start(SECS.length>1?'all':SECS[0].id)}
+document.addEventListener('click',e=>{
+ const k=e.target.closest('.wk');if(k){const inp=LASTIN&&document.body.contains(LASTIN)&&!LASTIN.disabled?LASTIN:document.querySelector('.kin:not(:disabled)');if(inp){const s=inp.selectionStart==null?inp.value.length:inp.selectionStart,en=inp.selectionEnd==null?s:inp.selectionEnd;inp.value=inp.value.slice(0,s)+k.dataset.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1)}return}
+ const sy=e.target.closest('[data-say]');if(sy){speak(sy.dataset.say);return}
+ const g=e.target.closest('[data-go]');if(g){i=+g.dataset.go;draw();return}
+ const l=e.target.closest('[data-l]');if(l){if(l.dataset.l==='menu')showPicker();else start(l.dataset.l);return}
+ const gb=e.target.closest('.gen[data-g]');if(gb){PG=gb.dataset.g;try{localStorage.setItem('pgen',PG)}catch(x){}paintPersona();return}
+ if(e.target.id==='autosay'){AUTOSAY=!AUTOSAY;e.target.textContent='🔊 Voice: '+(AUTOSAY?'on':'off')}});
+
+(function(){const n=$('sname');if(n){n.value=PN;n.addEventListener('change',()=>{PN=cleanName(n.value);n.value=PN;try{localStorage.setItem('pname',PN)}catch(e){}})}paintPersona();showPicker()})();
+
+</script>
+</body>
+</html>

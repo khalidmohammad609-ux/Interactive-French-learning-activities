@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM · Bienvenue à Luxembourg & Bruxelles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lux-blue:#00A3E0; --lux-red:#EF3340; --bxl-gold:#FFD100; --bxl-black:#111318; --bxl-red:#E30613;
+    --ink:#141b2d; --paper:#fbfaf6; --mist:#eef2f7; --line:#d8dee9; --good:#1f9d63; --bad:#d64550;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Outfit',system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 12% -10%, rgba(0,163,224,.18), transparent 60%),
+      radial-gradient(1100px 520px at 100% 0%, rgba(255,209,0,.20), transparent 55%),
+      radial-gradient(900px 600px at 50% 120%, rgba(239,51,64,.10), transparent 60%),
+      var(--paper);
+    min-height:100vh; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:28px 20px 80px}
+  header{
+    position:relative; border-radius:24px; overflow:hidden; color:#fff; padding:38px 30px 34px;
+    background: linear-gradient(115deg, var(--lux-blue) 0%, #0079b8 42%, var(--bxl-black) 43%, var(--bxl-black) 57%, #b8000f 58%, var(--bxl-red) 100%);
+    box-shadow:0 22px 48px -20px rgba(20,27,45,.55);
+  }
+  header::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 14px, transparent 14px 28px);mix-blend-mode:overlay;pointer-events:none}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.82rem;letter-spacing:.02em;font-weight:600;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:6px 14px;border-radius:999px;position:relative;z-index:1}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--bxl-gold);box-shadow:0 0 0 3px rgba(255,209,0,.3)}
+  header h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(2rem,6vw,3.1rem);line-height:1.02;margin:16px 0 8px;position:relative;z-index:1;text-wrap:balance}
+  header p{max-width:56ch;font-size:1.02rem;color:rgba(255,255,255,.92);position:relative;z-index:1}
+  .q{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 22px 22px;margin-top:20px;box-shadow:0 14px 30px -24px rgba(20,27,45,.5);position:relative;overflow:hidden}
+  .q::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+  .q[data-theme="gastronomie"]::before{background:var(--bxl-gold)}
+  .q[data-theme="patrimoine"]::before{background:var(--lux-red)}
+  .q[data-theme="géographie"]::before{background:var(--lux-blue)}
+  .q[data-theme="architecture"]::before{background:#7b5bd6}
+  .q[data-theme="histoire"]::before{background:var(--bxl-red)}
+  .q[data-theme="culture"]::before{background:#e08800}
+  .q[data-theme="diplomatie"]::before{background:#0a7d5a}
+  .q[data-theme="langues"]::before{background:#3f8bff}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 11px;border-radius:8px;margin-bottom:12px}
+  .tag.gastronomie{background:#fff6d6;color:#8a6d00}
+  .tag.patrimoine{background:#fde3e5;color:#a11722}
+  .tag.géographie{background:#d9f2fb;color:#005f88}
+  .tag.architecture{background:#ece6fb;color:#4a2fa8}
+  .tag.histoire{background:#fde0e0;color:#a5000c}
+  .tag.culture{background:#fdeccb;color:#8a5200}
+  .tag.diplomatie{background:#d5f2e8;color:#0a6b4c}
+  .tag.langues{background:#e0ecff;color:#1f56b3}
+  .q h2{font-family:'Fraunces',serif;font-weight:600;font-size:1.22rem;line-height:1.3;margin-bottom:16px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:flex-start;gap:12px;border:1.5px solid var(--line);border-radius:13px;padding:13px 15px;cursor:pointer;background:#fdfdfb;transition:border-color .18s, background .18s, transform .1s;font-size:1rem}
+  .opt:hover{border-color:#aab6c9;background:#fff}
+  .opt .key{flex:none;width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:var(--mist);color:#54627a}
+  .opt .txt{padding-top:1px}
+  .opt.correct{border-color:var(--good);background:#eafaf1}
+  .opt.correct .key{background:var(--good);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:#fdeeef}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+  .opt.locked{cursor:default;pointer-events:none;opacity:.85}
+  .opt.locked.correct,.opt.locked.wrong{opacity:1}
+  .explain{border-radius:12px;padding:12px 15px;font-size:.95rem;background:var(--mist);border-left:4px solid var(--lux-blue);display:none}
+  .explain.show{display:block;animation:pop .3s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  footer{text-align:center;margin-top:34px;color:#7c889c;font-size:.86rem}
+  footer b{color:#4a566d}
+
+
+/* ---- 13 Nov standard kit ---- */
+.kq{background:#fff;color:#1d1b33;border-radius:22px;padding:18px;border:3px solid var(--k1,#7c3aed);box-shadow:0 14px 30px -22px rgba(30,20,90,.55);display:flex;flex-direction:column;gap:14px;font-family:inherit}
+.kq h2{font-size:1.45rem;margin:0}
+.khead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kcount{font-weight:800;color:var(--k1,#7c3aed);font-variant-numeric:tabular-nums}
+.kname{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--k1s,#efe7ff);border-radius:14px;padding:10px 14px}
+.kname label{font-weight:800;color:var(--k1,#7c3aed)}
+#sname{flex:1 1 200px;min-width:0;font:inherit;font-size:1rem;padding:9px 12px;border-radius:10px;border:2px solid var(--k1,#7c3aed);background:#fff;color:#1d1b33}
+.kgen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kgen>span{font-weight:700}
+.gen{font:inherit;font-weight:700;border:3px solid #ddd6f3;background:#fff;color:#1d1b33;border-radius:999px;padding:6px 14px;cursor:pointer}
+.gen.on{border-color:var(--k1,#7c3aed);background:var(--k1s,#efe7ff)}
+.lvltabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:2px solid #f0ecfb}
+.lt{font:inherit;font-size:.85rem;font-weight:700;border:2px solid #e4def7;background:#fff;color:#1d1b33;border-radius:999px;padding:6px 12px;cursor:pointer}
+.lt.on{background:var(--k1,#7c3aed);border-color:var(--k1,#7c3aed);color:#fff}
+.klvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.klvl{font:inherit;text-align:left;cursor:pointer;background:var(--s,#fff);border:3px solid var(--c,#e4def7);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#1d1b33}
+.klvl:hover{transform:translateY(-2px)}
+.klvl b{font-size:1.05rem;color:var(--c,#1d1b33)}.klvl span{font-size:.92rem;color:#5b5873}.klvl em{font-style:normal;font-size:.8rem;font-weight:800;color:var(--k1,#7c3aed)}
+.klvl.all{background:linear-gradient(120deg,#fff1f8,#eef6ff,#f0fff6);border-color:var(--k1,#7c3aed)}
+.kdots{display:flex;flex-wrap:wrap;gap:6px}
+.kdot{width:26px;height:26px;border-radius:50%;border:none;background:#ece8f6;font:inherit;font-size:.72rem;font-weight:800;color:#6b6788;cursor:pointer;padding:0}
+.kdot:disabled{cursor:default;opacity:.5}
+.kdot.w{box-shadow:inset 0 0 0 2px #f59e0b}
+.kdot.cur{outline:3px solid var(--k1,#7c3aed);outline-offset:1px}
+.kdot.r1{background:#16a34a;color:#fff}.kdot.r2{background:#f59e0b;color:#fff}.kdot.r0{background:#dc2626;color:#fff}
+.kphase{align-self:flex-start;font-weight:800;border-radius:999px;padding:4px 12px;font-size:.9rem}
+.kphase.c{background:#dbeafe;color:#1d4ed8}.kphase.w{background:#fef3c7;color:#b45309}
+.kfb{border-radius:14px;padding:12px 16px;font-weight:600;line-height:1.5}
+.kfb.ok{background:#dcfce7;color:#166534}.kfb.hint{background:#fff7e6;color:#1d1b33;border:2px solid #f59e0b}.kfb.no{background:#fee2e2;color:#991b1b}
+.kfb small{display:block;font-weight:400;color:#1d1b33;margin-top:4px}
+.kact{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.kbtn{font:inherit;font-weight:800;padding:11px 22px;border-radius:999px;border:none;background:var(--k1,#7c3aed);color:#fff;cursor:pointer;font-size:1rem}
+.kbtn.ghost{background:#fff;color:var(--k1,#7c3aed);border:2px solid var(--k1,#7c3aed)}
+.kbtn:disabled{opacity:.4;cursor:default}
+.kbtn:focus-visible,.kdot:focus-visible,.lt:focus-visible,.klvl:focus-visible,.wk:focus-visible{outline:3px solid #111;outline-offset:2px}
+.wkeys{display:flex;flex-wrap:wrap;gap:6px}
+.wk{font:inherit;font-weight:800;min-width:40px;height:38px;border-radius:10px;border:2px solid #f59e0b;background:#fff7e6;color:#b45309;cursor:pointer}
+.kin{flex:1 1 240px;min-width:0;font:inherit;font-size:1.1rem;padding:11px 13px;border-radius:12px;border:3px solid #f59e0b;background:#fff;color:#1d1b33}
+.kin:disabled{border-color:#16a34a;color:#166534;font-weight:700}
+.krow{display:flex;gap:8px;flex-wrap:wrap}
+.kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.kopts{grid-template-columns:1fr}}
+.kopt{font:inherit;font-weight:700;font-size:1.02rem;padding:12px 14px;border-radius:14px;border:2px solid var(--c,#c7d2fe);background:var(--s,#eef2ff);color:#1d1b33;cursor:pointer;text-align:left}
+.kopt:disabled{cursor:default;opacity:.45}.kopt.wrong{opacity:.45;text-decoration:line-through}.kopt.right{opacity:1;background:#16a34a;border-color:#16a34a;color:#fff}
+.krep{display:flex;flex-direction:column;gap:16px}
+.kbig{font-size:3.6rem;font-weight:900;line-height:1;color:var(--k1,#7c3aed);font-variant-numeric:tabular-nums}.kbig small{font-size:1.3rem;color:#6b6788}
+.ktally{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ktally div{border-radius:14px;padding:10px 14px;background:#f4f1fd}.ktally b{display:block;font-size:1.6rem}
+.ktally .a b{color:#16a34a}.ktally .b b{color:#f59e0b}.ktally .c b{color:#dc2626}
+.kstrong{display:flex;flex-wrap:wrap;gap:8px}.kstrong span{background:#dcfce7;color:#166534;border-radius:999px;padding:6px 12px;font-weight:700}
+.kmist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kmist li{border-left:6px solid #dc2626;background:#fff5f5;border-radius:0 12px 12px 0;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
+.kmist li.r2{border-color:#f59e0b;background:#fffaf0}
+.kmist .m{font-size:.92rem;color:#5b5873}.kmist s{color:#dc2626}.kmist strong{color:#16a34a}
+.need{background:#fff7e6;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;font-weight:700}
+.say{font:inherit;font-size:.85rem;border:2px solid var(--c,var(--k1,#7c3aed));background:#fff;color:var(--c,var(--k1,#7c3aed));border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:middle}
+.say:hover{background:var(--c,var(--k1,#7c3aed));color:#fff}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rcard{background:var(--s,#f4f1fd);border-top:6px solid var(--c,#7c3aed);border-radius:16px;padding:14px 16px;color:#1d1b33}
+.rcard h3{color:var(--c,#7c3aed);font-size:1.12rem;margin:0 0 6px}
+.rcard p{margin:5px 0;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem;margin:6px 0}
+.legend>span{padding:3px 10px;border-radius:999px;background:#fff;border:2px solid #e4def7}
+.stm{color:#2563eb;font-weight:800}
+.end{color:#db2777;font-weight:800;background:#fce7f3;border-radius:4px;padding:0 2px}
+.aux{color:#059669;font-weight:800;background:#d1fae5;border-radius:4px;padding:0 3px}
+.ksec{display:flex;flex-direction:column;gap:12px;margin:26px 0}
+.ksec>h2{font-size:1.6rem;margin:0}
+
+
+button.opt{width:100%;font:inherit;color:var(--ink);text-align:left}
+.q{margin-top:0}
+.ety{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ety div{background:var(--s);border-top:6px solid var(--c);border-radius:16px;padding:14px 16px}
+.ety h3{color:var(--c);font-size:1.1rem;margin:0 0 6px;font-family:'Fraunces',serif}
+.ety p{margin:0}
+.ksec>h2{font-family:'Fraunces',serif}
+.kq h2{font-family:'Fraunces',serif}
+.k-gas{--c:#8a6d00;--s:#fff6d6}.k-geo{--c:#005f88;--s:#d9f2fb}.k-lan{--c:#1f56b3;--s:#e0ecff}.k-pat{--c:#a11722;--s:#fde3e5}
+.k-arc{--c:#4a2fa8;--s:#ece6fb}.k-his{--c:#a5000c;--s:#fde0e0}.k-dip{--c:#0a6b4c;--s:#d5f2e8}.k-all{--c:#111318;--s:#fff6d6}
+.city-l{color:#0079b8;font-weight:800}.city-b{color:#b8000f;font-weight:800}
+:root{--k1:#0079b8;--k1s:#d9f2fb}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow"><span class="dot"></span>Objectif Diplomatie · Dossier 1</span>
+    <h1>Deux capitales au cœur de l'Europe</h1>
+    <p>Un parcours à travers Luxembourg et Bruxelles : goûtez, découvrez, comparez. Choose the right answer for each theme, one level at a time, or all levels in a row.</p>
+  </header>
+
+<div class="ksec">
+ <div class="legend">🎨 <span class="city-l">🇱🇺 Luxembourg · Unité 4</span><span class="city-b">🇧🇪 Bruxelles · Unité 3</span>
+  <span class="tag gastronomie" style="margin:0">gastronomie</span><span class="tag géographie" style="margin:0">géographie</span><span class="tag langues" style="margin:0">langues</span><span class="tag patrimoine" style="margin:0">patrimoine</span>
+  <span class="tag architecture" style="margin:0">architecture</span><span class="tag histoire" style="margin:0">histoire</span><span class="tag culture" style="margin:0">culture</span><span class="tag diplomatie" style="margin:0">diplomatie</span></div>
+ <h2>French in your English 🇫🇷 → 🇬🇧</h2>
+ <div class="ety">
+  <div style="--c:#005f88;--s:#d9f2fb"><h3>bourgmestre → burgomaster</h3><p>From Dutch <i>burgemeester</i>, « master of the town ». In Belgium and Luxembourg the mayor is the <b>bourgmestre</b>. <button class="say" data-say="le bourgmestre">🔊</button></p></div>
+  <div style="--c:#a11722;--s:#fde3e5"><h3>Grand-Duché → Grand Duchy</h3><p><b>duc</b> comes from Latin <i>dux</i>, « leader », like English <b>duke</b>. A Grand-Duché is ruled by a Grand-Duc. <button class="say" data-say="le Grand-Duché de Luxembourg">🔊</button></p></div>
+  <div style="--c:#8a6d00;--s:#fff6d6"><h3>patrimoine → patrimony</h3><p>Latin <i>patrimonium</i>, what you inherit from your father (<i>pater</i>): the heritage a city passes on. <button class="say" data-say="le patrimoine mondial de l'humanité">🔊</button></p></div>
+  <div style="--c:#4a2fa8;--s:#ece6fb"><h3>cosmopolite → cosmopolitan</h3><p>Greek <i>kosmos</i> « world » + <i>politēs</i> « citizen »: a city of citizens of the world. <button class="say" data-say="une capitale cosmopolite">🔊</button></p></div>
+  <div style="--c:#0a6b4c;--s:#d5f2e8"><h3>hospitalité → hospitality</h3><p>Latin <i>hospes</i>, « guest » and « host », also gave <b>hospital</b>, <b>hostel</b> and <b>hotel</b>. <button class="say" data-say="l'accueil et l'hospitalité">🔊</button></p></div>
+ </div>
+</div>
+<section class="kq" id="practice" aria-live="polite">
+  <div class="kname"><label for="sname">👤 Your first name</label><input id="sname" maxlength="40" autocomplete="off" placeholder="Write your first name"></div>
+  <div class="kgen"><button class="gen" id="autosay" type="button">🔊 Voice: on</button></div>
+  <div class="khead"><h2 id="qtitle">Choose your level</h2><div class="kcount" id="kcount"></div></div>
+  <div class="lvltabs" id="lvltabs"></div>
+  <div class="kdots" id="kdots"></div>
+  <div id="stage"></div>
+</section>
+  <footer>Compréhension écrite · <b>Luxembourg</b> (Unité 4) &amp; <b>Bruxelles</b> (Unité 3)</footer>
+</div>
+<script>
+const ALLSECS = [
+ {
+  "id": "l1",
+  "icon": "🍽️",
+  "tab": "Gastronomie",
+  "k": "k-gas",
+  "name": "🍽️ Niveau 1 · Gastronomie",
+  "learn": "Dishes and drinks of Luxembourg."
+ },
+ {
+  "id": "l2",
+  "icon": "🗺️",
+  "tab": "Géographie",
+  "k": "k-geo",
+  "name": "🗺️ Niveau 2 · Géographie",
+  "learn": "Where the two capitals are, and how they are described."
+ },
+ {
+  "id": "l3",
+  "icon": "🗣️",
+  "tab": "Langues",
+  "k": "k-lan",
+  "name": "🗣️ Niveau 3 · Langues",
+  "learn": "Official, administrative and local languages."
+ },
+ {
+  "id": "l4",
+  "icon": "🏰",
+  "tab": "Patrimoine",
+  "k": "k-pat",
+  "name": "🏰 Niveau 4 · Patrimoine",
+  "learn": "Luxembourg's old town, fortifications and monuments."
+ },
+ {
+  "id": "l5",
+  "icon": "🏛️",
+  "tab": "Architecture",
+  "k": "k-arc",
+  "name": "🏛️ Niveau 5 · Architecture",
+  "learn": "Emblems, styles and buildings of the two cities."
+ },
+ {
+  "id": "l6",
+  "icon": "🎭",
+  "tab": "Histoire & culture",
+  "k": "k-his",
+  "name": "🎭 Niveau 6 · Histoire et culture",
+  "learn": "Brussels' history, BD, jazz and street music."
+ },
+ {
+  "id": "l7",
+  "icon": "🤝",
+  "tab": "Diplomatie",
+  "k": "k-dip",
+  "name": "🤝 Niveau 7 · Diplomatie",
+  "learn": "Which European institutions sit where."
+ },
+ {
+  "id": "l8",
+  "icon": "⭐",
+  "tab": "Together",
+  "k": "k-all",
+  "name": "⭐ Niveau 8 · Luxembourg ou Bruxelles ? All together",
+  "learn": "Mixed themes: decide which city each answer belongs to."
+ }
+];
+const Q = [
+ {
+  "sec": "l8",
+  "theme": "gastronomie",
+  "s": "À Luxembourg, on ne quitte pas la ville sans goûter…",
+  "o": [
+   "les moules et les gaufres",
+   "le tiirteg, une galette de pommes de terre et de choucroute",
+   "les chicons au gratin",
+   "le stoemp avec du pain de viande"
+  ],
+  "a": "le tiirteg, une galette de pommes de terre et de choucroute",
+  "why": "Le tiirteg est une spécialité luxembourgeoise. Moules, gaufres, chicons et stoemp sont, eux, proposés à Bruxelles.",
+  "hint": "That dish is in the Brussels text. Look for the option with a Luxembourgish name.",
+  "say": "le tiirteg, une galette de pommes de terre et de choucroute"
+ },
+ {
+  "sec": "l1",
+  "theme": "gastronomie",
+  "s": "Quelles boissons sont associées à la table luxembourgeoise ?",
+  "o": [
+   "La bière brune et les spéculoos",
+   "Les vins de Riesling et de Moselle",
+   "Le champagne et le cidre",
+   "Le thé et le café viennois"
+  ],
+  "a": "Les vins de Riesling et de Moselle",
+  "why": "Le texte invite à déguster les vins de Riesling et le vin de Moselle.",
+  "hint": "Think of the river that flows through Luxembourg's wine region.",
+  "say": "Les vins de Riesling et de Moselle"
+ },
+ {
+  "sec": "l1",
+  "theme": "gastronomie",
+  "s": "À Luxembourg, comment le faisan est-il cuisiné ?",
+  "o": [
+   "Au vin rouge",
+   "À la bière blonde",
+   "À la crème",
+   "Aux quetsches"
+  ],
+  "a": "À la bière blonde",
+  "why": "Le texte propose « le faisan à la bière blonde ».",
+  "hint": "Find « le faisan à la … » in the text: it is a light-coloured drink.",
+  "say": "À la bière blonde"
+ },
+ {
+  "sec": "l1",
+  "theme": "gastronomie",
+  "s": "Quel dessert luxembourgeois est cité dans le texte ?",
+  "o": [
+   "La tarte aux quetsches",
+   "Le clafoutis aux cerises",
+   "La gaufre de Liège",
+   "Le stoemp"
+  ],
+  "a": "La tarte aux quetsches",
+  "why": "La tarte aux quetsches (prunes) figure parmi les spécialités à goûter à Luxembourg.",
+  "hint": "Gaufres and stoemp are Brussels food, and cherries are not in the text. The dessert is a fruit tart.",
+  "say": "La tarte aux quetsches"
+ },
+ {
+  "sec": "l8",
+  "theme": "gastronomie",
+  "s": "À Bruxelles, que pourrez-vous manger selon le texte ?",
+  "o": [
+   "Le tiirteg et le faisan",
+   "Des moules et des frites",
+   "La tarte aux quetsches",
+   "Le faisan à la bière blonde"
+  ],
+  "a": "Des moules et des frites",
+  "why": "Bruxelles propose moules-frites, chicons au gratin, gaufres et stoemp au pain de viande.",
+  "hint": "That dish is in the Luxembourg text. Brussels is famous for a seafood dish.",
+  "say": "Des moules et des frites"
+ },
+ {
+  "sec": "l1",
+  "theme": "gastronomie",
+  "s": "Le stoemp bruxellois est servi avec…",
+  "o": [
+   "de la choucroute",
+   "du pain de viande",
+   "des pommes de terre à la Riesling",
+   "des quetsches"
+  ],
+  "a": "du pain de viande",
+  "why": "Le texte mentionne « du stoemp avec du pain de viande ».",
+  "hint": "Stoemp comes with a meat dish.",
+  "say": "du pain de viande"
+ },
+ {
+  "sec": "l8",
+  "theme": "gastronomie",
+  "s": "Que peut-on rapporter de Bruxelles comme souvenir gourmand ?",
+  "o": [
+   "Des vins de Moselle",
+   "Des chocolats et des spéculoos",
+   "Du tiirteg",
+   "De la tarte aux quetsches"
+  ],
+  "a": "Des chocolats et des spéculoos",
+  "why": "Parmi les souvenirs bruxellois : chocolats, spéculoos, bière et dentelle.",
+  "hint": "That is from the Luxembourg text. Belgium is famous for sweet souvenirs.",
+  "say": "Des chocolats et des spéculoos"
+ },
+ {
+  "sec": "l2",
+  "theme": "géographie",
+  "s": "Comment le bourgmestre de Luxembourg qualifie-t-il sa ville ?",
+  "o": [
+   "La plus ancienne des capitales",
+   "La plus petite des grandes capitales européennes",
+   "La plus peuplée du continent",
+   "La plus au nord de l'Europe"
+  ],
+  "a": "La plus petite des grandes capitales européennes",
+  "why": "Paul Heminger la présente comme « la plus petite des grandes capitales européennes ».",
+  "hint": "He plays with a contrast: small / big.",
+  "say": "La plus petite des grandes capitales européennes"
+ },
+ {
+  "sec": "l2",
+  "theme": "géographie",
+  "s": "Luxembourg est la capitale de quel État ?",
+  "o": [
+   "De la République de Luxembourg",
+   "Du Grand-Duché de Luxembourg",
+   "Du Royaume de Luxembourg",
+   "De la Principauté de Luxembourg"
+  ],
+  "a": "Du Grand-Duché de Luxembourg",
+  "why": "La ville de Luxembourg est la capitale du Grand-Duché de Luxembourg.",
+  "hint": "Its head of State is a Grand-Duke.",
+  "say": "Du Grand-Duché de Luxembourg"
+ },
+ {
+  "sec": "l2",
+  "theme": "géographie",
+  "s": "Quelle position géographique le texte attribue-t-il à Luxembourg ?",
+  "o": [
+   "À la périphérie de l'Europe",
+   "Au cœur de l'Europe",
+   "À la frontière de l'Asie",
+   "Sur la côte atlantique"
+  ],
+  "a": "Au cœur de l'Europe",
+  "why": "Ce petit État « joue un rôle important au cœur de l'Europe ».",
+  "hint": "Look for the expression with « cœur » (heart).",
+  "say": "Au cœur de l'Europe"
+ },
+ {
+  "sec": "l2",
+  "theme": "géographie",
+  "s": "Où se situe Bruxelles selon le texte ?",
+  "o": [
+   "Au bord de la mer du Nord",
+   "Au cœur de l'Europe",
+   "Dans les Alpes",
+   "À l'est de l'Union"
+  ],
+  "a": "Au cœur de l'Europe",
+  "why": "Bruxelles est décrite comme « située au cœur de l'Europe ».",
+  "hint": "Both texts use the same expression with « cœur » (heart).",
+  "say": "Au cœur de l'Europe"
+ },
+ {
+  "sec": "l2",
+  "theme": "géographie",
+  "s": "Bruxelles est présentée comme une capitale…",
+  "o": [
+   "provinciale et calme",
+   "cosmopolite et pleine de vie",
+   "isolée et industrielle",
+   "exclusivement administrative"
+  ],
+  "a": "cosmopolite et pleine de vie",
+  "why": "Le texte la décrit comme « une capitale cosmopolite pleine de vie ».",
+  "hint": "The text says people from the whole world live there, and it is lively.",
+  "say": "cosmopolite et pleine de vie"
+ },
+ {
+  "sec": "l3",
+  "theme": "langues",
+  "s": "Quelle est la langue officielle du Grand-Duché de Luxembourg ?",
+  "o": [
+   "Le français",
+   "L'allemand",
+   "Le luxembourgeois",
+   "Le néerlandais"
+  ],
+  "a": "Le luxembourgeois",
+  "why": "La langue officielle est le luxembourgeois ; l'allemand et le français sont langues administratives.",
+  "hint": "That one is only an administrative language. The official language has the country's own name.",
+  "say": "Le luxembourgeois"
+ },
+ {
+  "sec": "l3",
+  "theme": "langues",
+  "s": "Quelles langues sont aussi administratives à Luxembourg ?",
+  "o": [
+   "L'anglais et l'espagnol",
+   "L'allemand et le français",
+   "Le néerlandais et l'italien",
+   "Le portugais et le flamand"
+  ],
+  "a": "L'allemand et le français",
+  "why": "L'allemand et le français sont également langues administratives du Grand-Duché.",
+  "hint": "They are the languages of Luxembourg's two big neighbours.",
+  "say": "L'allemand et le français"
+ },
+ {
+  "sec": "l3",
+  "theme": "langues",
+  "s": "À Bruxelles, quel dialecte local le promeneur peut-il encore entendre ?",
+  "o": [
+   "Le wallon",
+   "Le brusseleir",
+   "Le flamand",
+   "Le picard"
+  ],
+  "a": "Le brusseleir",
+  "why": "Le texte évoque le dialecte local, « le brusseleir ».",
+  "hint": "The local dialect takes its name from the city itself.",
+  "say": "Le brusseleir"
+ },
+ {
+  "sec": "l4",
+  "theme": "patrimoine",
+  "s": "À Luxembourg, quel ensemble est classé au patrimoine mondial de l'humanité ?",
+  "o": [
+   "Le Palais Grand-Ducal seul",
+   "La Philharmonie",
+   "La vieille ville et ses fortifications de Vauban",
+   "La Place de l'Europe"
+  ],
+  "a": "La vieille ville et ses fortifications de Vauban",
+  "why": "C'est la vieille ville, avec ses maisons et les fortifications de Vauban, qui est classée par l'UNESCO.",
+  "hint": "It is a whole area of the city, not a single building, and it has walls.",
+  "say": "La vieille ville et ses fortifications de Vauban"
+ },
+ {
+  "sec": "l4",
+  "theme": "patrimoine",
+  "s": "Qui a construit les fortifications de la vieille ville de Luxembourg ?",
+  "o": [
+   "Vauban",
+   "Le Grand-Duc Jean",
+   "Paul Heminger",
+   "Notre-Dame"
+  ],
+  "a": "Vauban",
+  "why": "Les fortifications ont été construites par Vauban.",
+  "hint": "A famous French military engineer of King Louis XIV.",
+  "say": "Vauban"
+ },
+ {
+  "sec": "l4",
+  "theme": "patrimoine",
+  "s": "Parmi ces monuments luxembourgeois, lequel est le plus ancien selon le texte ?",
+  "o": [
+   "Le Palais Grand-Ducal",
+   "Les ruines du château",
+   "La cathédrale Notre-Dame",
+   "Le Musée d'Art moderne Grand-Duc Jean"
+  ],
+  "a": "Les ruines du château",
+  "why": "Les ruines du château sont présentées comme le vestige le plus ancien de la ville.",
+  "hint": "The oldest one is not standing complete any more: only pieces remain.",
+  "say": "Les ruines du château"
+ },
+ {
+  "sec": "l4",
+  "theme": "patrimoine",
+  "s": "Quel édifice religieux figure au patrimoine de Luxembourg ?",
+  "o": [
+   "La basilique Saint-Pierre",
+   "La cathédrale Notre-Dame",
+   "La chapelle Sixtine",
+   "L'abbaye de Vauban"
+  ],
+  "a": "La cathédrale Notre-Dame",
+  "why": "La cathédrale Notre-Dame fait partie des monuments à voir.",
+  "hint": "It has the same name as a famous cathedral in Paris.",
+  "say": "La cathédrale Notre-Dame"
+ },
+ {
+  "sec": "l5",
+  "theme": "architecture",
+  "s": "Le Manneken-Pis, emblème de Bruxelles, symbolise avant tout…",
+  "o": [
+   "la richesse",
+   "la liberté",
+   "la sagesse",
+   "le pouvoir royal"
+  ],
+  "a": "la liberté",
+  "why": "Le Manneken-Pis symbolise la liberté et donne à la ville un charme unique.",
+  "hint": "Think of a little boy who does exactly as he likes.",
+  "say": "la liberté"
+ },
+ {
+  "sec": "l5",
+  "theme": "architecture",
+  "s": "Quels styles architecturaux attirent les amateurs à Bruxelles ?",
+  "o": [
+   "Le baroque et le gothique",
+   "l'Art déco et l'Art nouveau",
+   "Le roman et la Renaissance",
+   "Le classique et le rococo"
+  ],
+  "a": "l'Art déco et l'Art nouveau",
+  "why": "Les monuments Art déco et Art nouveau attirent de nombreux amoureux du patrimoine.",
+  "hint": "Two styles from about 1900–1930, both with the word « Art ».",
+  "say": "l'Art déco et l'Art nouveau"
+ },
+ {
+  "sec": "l5",
+  "theme": "architecture",
+  "s": "Quel bâtiment se trouve sur la Grand-Place de Bruxelles ?",
+  "o": [
+   "L'Atomium",
+   "L'Hôtel de Ville",
+   "La Philharmonie",
+   "Le Palais Grand-Ducal"
+  ],
+  "a": "L'Hôtel de Ville",
+  "why": "L'Hôtel de Ville se dresse sur la Grand-Place ; l'Atomium est ailleurs dans la ville.",
+  "hint": "It is the building of the city government, where the bourgmestre works.",
+  "say": "L'Hôtel de Ville"
+ },
+ {
+  "sec": "l5",
+  "theme": "architecture",
+  "s": "À Luxembourg, le Musée d'Art moderne porte le nom de…",
+  "o": [
+   "Grand-Duc Jean",
+   "Paul Heminger",
+   "Vauban",
+   "Notre-Dame"
+  ],
+  "a": "Grand-Duc Jean",
+  "why": "Il s'agit du Musée d'Art moderne Grand-Duc Jean, œuvre d'architectes contemporains.",
+  "hint": "It is named after a person with the country's royal title.",
+  "say": "Grand-Duc Jean"
+ },
+ {
+  "sec": "l6",
+  "theme": "histoire",
+  "s": "En quelle qualité Bruxelles a-t-elle accueilli le siège de la CEE ?",
+  "o": [
+   "Comme capitale de la mode",
+   "Comme siège de la Communauté Économique Européenne",
+   "Comme ville olympique",
+   "Comme port franc"
+  ],
+  "a": "Comme siège de la Communauté Économique Européenne",
+  "why": "Bruxelles a accueilli le siège de la CEE (Communauté Économique Européenne).",
+  "hint": "Read the letters C-E-E: each one is the first letter of a word.",
+  "say": "Comme siège de la Communauté Économique Européenne"
+ },
+ {
+  "sec": "l6",
+  "theme": "histoire",
+  "s": "Freddy Thielemans, auteur du texte sur Bruxelles, était aussi…",
+  "o": [
+   "ministre des Finances",
+   "ancien membre du Parlement européen",
+   "architecte de la Grand-Place",
+   "directeur d'un musée"
+  ],
+  "a": "ancien membre du Parlement européen",
+  "why": "Il signe comme bourgmestre de Bruxelles et ancien membre du Parlement européen.",
+  "hint": "Look at how he signs the text: he was elected to a European institution.",
+  "say": "ancien membre du Parlement européen"
+ },
+ {
+  "sec": "l6",
+  "theme": "histoire",
+  "s": "Que dit le texte de la tradition des Bruxellois ?",
+  "o": [
+   "Une tradition militaire",
+   "Une longue tradition d'accueil et d'hospitalité",
+   "Une tradition maritime",
+   "Une tradition royale"
+  ],
+  "a": "Une longue tradition d'accueil et d'hospitalité",
+  "why": "Les Bruxellois ont « une longue tradition d'accueil et d'hospitalité ».",
+  "hint": "Brussels welcomes visitors from all over the world.",
+  "say": "Une longue tradition d'accueil et d'hospitalité"
+ },
+ {
+  "sec": "l8",
+  "theme": "culture",
+  "s": "Quelle fête folklorique bruxelloise est classée au patrimoine de l'humanité ?",
+  "o": [
+   "Le Hämmelsmarsch",
+   "Le Printemps musical",
+   "Le Meyboom",
+   "La fête nationale"
+  ],
+  "a": "Le Meyboom",
+  "why": "Le Meyboom est la fête bruxelloise citée ; le Hämmelsmarsch et le Printemps musical sont à Luxembourg.",
+  "hint": "That festival is in the Luxembourg text. The Brussels one has a Flemish name with « boom » (tree).",
+  "say": "Le Meyboom"
+ },
+ {
+  "sec": "l6",
+  "theme": "culture",
+  "s": "Bruxelles est notamment décrite comme la ville de…",
+  "o": [
+   "l'opéra et du cinéma muet",
+   "la bande dessinée et du jazz",
+   "la sculpture antique",
+   "la musique classique uniquement"
+  ],
+  "a": "la bande dessinée et du jazz",
+  "why": "Bruxelles est la ville de la bande dessinée, du jazz, de l'Art déco, de l'Art nouveau et de la mode.",
+  "hint": "Think of Tintin, and of a music born in America.",
+  "say": "la bande dessinée et du jazz"
+ },
+ {
+  "sec": "l8",
+  "theme": "culture",
+  "s": "Quelle manifestation luxembourgeoise propose concerts classiques et de jazz ?",
+  "o": [
+   "Le Meyboom",
+   "Le Printemps musical",
+   "Le Hämmelsmarsch",
+   "Le carnaval"
+  ],
+  "a": "Le Printemps musical",
+  "why": "Le « Printemps musical » offre des concerts classiques et de jazz.",
+  "hint": "Its name has a season and the word « music » in it.",
+  "say": "Le Printemps musical"
+ },
+ {
+  "sec": "l6",
+  "theme": "culture",
+  "s": "Que sont le Hämmelsmarsch et ses participants, à Luxembourg ?",
+  "o": [
+   "Des danseurs de rue",
+   "Des musiciens de rue",
+   "Des cuisiniers",
+   "Des architectes"
+  ],
+  "a": "Des musiciens de rue",
+  "why": "Le « Hämmelsmarsch » est animé par ses musiciens de rue.",
+  "hint": "A « marsch » (march) is something you play, not dance.",
+  "say": "Des musiciens de rue"
+ },
+ {
+  "sec": "l7",
+  "theme": "diplomatie",
+  "s": "Comment Bruxelles est-elle présentée par son bourgmestre ?",
+  "o": [
+   "Comme la première capitale diplomatique mondiale",
+   "Comme la capitale du luxe",
+   "Comme la plus verte d'Europe",
+   "Comme un simple carrefour commercial"
+  ],
+  "a": "Comme la première capitale diplomatique mondiale",
+  "why": "La capitale belge est décrite comme « la première capitale diplomatique mondiale ».",
+  "hint": "Brussels hosts more embassies and institutions than any other city in the world.",
+  "say": "Comme la première capitale diplomatique mondiale"
+ },
+ {
+  "sec": "l7",
+  "theme": "diplomatie",
+  "s": "Laquelle de ces institutions siège à Luxembourg, et non à Bruxelles ?",
+  "o": [
+   "La Commission européenne",
+   "Le Conseil de l'Union européenne",
+   "La Cour de justice des Communautés européennes",
+   "Le Comité des Régions"
+  ],
+  "a": "La Cour de justice des Communautés européennes",
+  "why": "Cour de justice, Cour des comptes et Banque européenne d'investissement siègent à Luxembourg.",
+  "hint": "That one is in Brussels. Luxembourg hosts the European judges: look for a court.",
+  "say": "La Cour de justice des Communautés européennes"
+ },
+ {
+  "sec": "l7",
+  "theme": "diplomatie",
+  "s": "Quelle institution financière européenne a son siège à Luxembourg ?",
+  "o": [
+   "La Banque centrale européenne",
+   "La Banque européenne d'investissement (BEI)",
+   "La Bourse de Bruxelles",
+   "Le Fonds monétaire international"
+  ],
+  "a": "La Banque européenne d'investissement (BEI)",
+  "why": "La Banque européenne d'investissement (BEI) siège à Luxembourg.",
+  "hint": "The central bank is in Frankfurt. Look for the bank whose name ends with « investissement ».",
+  "say": "La Banque européenne d'investissement (BEI)"
+ },
+ {
+  "sec": "l7",
+  "theme": "diplomatie",
+  "s": "Laquelle de ces institutions est mentionnée comme siégeant à Bruxelles ?",
+  "o": [
+   "La Cour des comptes européenne",
+   "La Commission européenne",
+   "Le Secrétariat général du Parlement européen",
+   "La Cour de justice"
+  ],
+  "a": "La Commission européenne",
+  "why": "À Bruxelles se trouvent notamment le Parlement, le Conseil de l'Union et la Commission européenne.",
+  "hint": "That one is in Luxembourg. The Brussels institution proposes the EU's laws.",
+  "say": "La Commission européenne"
+ }
+];
+const TWOSTEP = false;
+const PERSONA = false;
+const VERDICTS = ["Sans faute ou presque ! Un vrai diplomate du Benelux. 🏅", "Bien joué — relisez les textes pour viser le sommet. 👍", "Pas de panique — reprenez les deux « Bienvenue » et retentez ! 💪"];
+const ADVICE_END = "Reread the two « Bienvenue » texts (Luxembourg, Unité 4 · Bruxelles, Unité 3) and note for each theme which city it belongs to.";
+
+const PAGE={
+ ask(q,box,fb,done){const tries=[];const keys=['A','B','C','D'];
+  box.innerHTML='<div class="q" data-theme="'+q.theme+'"><span class="tag '+q.theme+'">'+q.theme+'</span> <button class="say" data-say="'+escH(q.s)+'">🔊</button><h2>'+escH(q.s)+'</h2><div class="opts" id="opts"></div></div>';
+  const ob=box.querySelector('#opts');
+  shuffle(q.o).forEach((t,k)=>{const o=document.createElement('button');o.className='opt';o.innerHTML='<span class="key">'+keys[k]+'</span><span class="txt">'+escH(t)+'</span>';o.onclick=()=>{
+   if(t===q.a){tries.push({val:t,ok:true});o.classList.add('correct');ob.querySelectorAll('.opt').forEach(x=>x.classList.add('locked'));fb.innerHTML='<div class="explain show"><b>✓ Bravo !</b> '+escH(q.why)+'</div>';done(tries.length===1?1:2,tries);return}
+   tries.push({val:t,ok:false});o.classList.add('wrong','locked');
+   if(tries.length===1){fb.innerHTML=kfb('hint','Not quite. Hint:',escH(q.hint)+' Try again.');return}
+   ob.querySelectorAll('.opt').forEach(x=>{x.classList.add('locked');if(x.querySelector('.txt').textContent===q.a)x.classList.add('correct')});
+   fb.innerHTML='<div class="explain show" style="border-left-color:var(--bad)"><b>Réponse :</b> '+escH(q.a)+'. '+escH(q.why)+'</div>';done(0,tries)};ob.appendChild(o)})},
+ review(q,r,box,fb){box.innerHTML='<div class="q" data-theme="'+q.theme+'"><span class="tag '+q.theme+'">'+q.theme+'</span><h2>'+escH(q.s)+'</h2><div class="opts">'+q.o.map(t=>'<div class="opt locked'+(t===q.a?' correct':r.tries.some(x=>x.val===t)?' wrong':'')+'"><span class="txt">'+escH(t)+'</span></div>').join('')+'</div></div>';
+  fb.innerHTML='<div class="explain show">'+escH(q.why)+' <button class="say" data-say="'+escH(q.a)+'">🔊</button></div>'}
+};
+
+const $=id=>document.getElementById(id);
+const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plainT=s=>String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
+/* 🔊 the device's French voice */
+let VOICE=null;function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));VOICE=v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let AUTOSAY=true;
+function speak(t){try{t=plainT(t);if(!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VOICE)u.voice=VOICE;u.rate=.9;u.pitch=PG==='f'?1.2:(PG==='m'?.88:1);speechSynthesis.speak(u)}catch(e){}}
+/* typed answers: capitals, spaces, punctuation and curly apostrophes ignored; accents count */
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFC').replace(/[’‘`´ʼ]/g,"'").replace(/[.,!?;:«»"()…–—-]/g,' ').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
+function keysHtml(){return '<div class="wkeys">'+['é','è','ê','à','ç','ô','î',"'"].map(k=>'<button type="button" class="wk" data-k="'+(k==="'"?'&#39;':k)+'">'+k+'</button>').join('')+'</div>'}
+let LASTIN=null;
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('kin'))LASTIN=e.target});
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+/* persona: the student plays themselves */
+let PN='',PG='';try{PN=localStorage.getItem('pname')||'';PG=localStorage.getItem('pgen')||''}catch(e){}
+const cleanName=t=>String(t||'').replace(/[^A-Za-zÀ-ÿऀ-ॿ' -]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+function tok(s){if(typeof s!=='string')return s;return s.replace(/@@N/g,PN||'…').replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>PG==='f'?b:a)}
+function deepTok(x){if(Array.isArray(x))return x.map(deepTok);if(x&&typeof x==='object'){const o={};for(const k in x)o[tok(k)]=deepTok(x[k]);return o}return tok(x)}
+function personaReady(){const n=$('sname');PN=cleanName(n?n.value:PN);if(n)n.value=PN;try{localStorage.setItem('pname',PN)}catch(e){}paintPersona();return PERSONA?(!!PN&&!!PG):true}
+function paintPersona(){document.querySelectorAll('.gen[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===PG))}
+/* levels */
+let SECS=ALLSECS.slice(),order=[],res=[],i=0,view='menu';
+function secQs(id){return Q.filter(q=>q.sec===id)}
+function tabs(){const one=view!=='menu'&&SECS.length===1?SECS[0].id:(view!=='menu'?'all':'');
+ return ALLSECS.map(s=>'<button class="lt'+(one===s.id?' on':'')+'" data-l="'+s.id+'">'+s.icon+' '+escH(s.tab||s.name)+'</button>').join('')+
+ '<button class="lt'+(one==='all'?' on':'')+'" data-l="all">🌈 All levels</button><button class="lt" data-l="menu">☰ Menu</button>'}
+function showPicker(){view='menu';$('lvltabs').innerHTML=tabs();$('kdots').innerHTML='';$('kcount').textContent='';$('qtitle').textContent='Choose your level';
+ const per=TWOSTEP?2:1;
+ $('stage').innerHTML='<div class="klvls">'+ALLSECS.map(s=>'<button class="klvl '+(s.k||'')+'" data-l="'+s.id+'"><b>'+escH(s.name)+'</b><span>'+s.learn+'</span><em>'+secQs(s.id).length*(s.noWrite?1:per)+' questions'+(TWOSTEP&&!s.noWrite?' · ① choose ② write':'')+'</em></button>').join('')+
+ '<button class="klvl all" data-l="all"><b>🌈 All levels</b><span>Every level, one after the other.</span><em>'+ALLSECS.reduce((n,s)=>n+secQs(s.id).length*(s.noWrite?1:per),0)+' questions</em></button></div>'}
+function start(l){
+ if(!personaReady()){view='need';$('stage').innerHTML='<p class="need">✋ First write your first name'+(PERSONA?' and choose « un étudiant » or « une étudiante »':'')+' above. '+(PERSONA?'The sentences will use YOUR name and the right forms for you.':'')+'</p>';$('sname').focus();return}
+ SECS=l==='all'?ALLSECS.slice():ALLSECS.filter(s=>s.id===l);
+ const base=deepTok(Q);order=[];
+ SECS.forEach(s=>{const qs=shuffle(base.filter(q=>q.sec===s.id));qs.forEach(q=>order.push(Object.assign({},q,{ph:1})));if(TWOSTEP&&!s.noWrite)shuffle(qs).forEach(q=>order.push(Object.assign({},q,{ph:2})))});
+ res=order.map(()=>null);i=0;draw();$('lvltabs').scrollIntoView({block:'nearest'})}
+function firstOpen(){const k=res.findIndex(x=>!x);return k<0?order.length-1:k}
+function dotsHtml(){return order.map((q,k)=>{const x=res[k];const c=x?(x.st===1?' r1':x.st===2?' r2':' r0'):'';return '<button class="kdot'+c+(k===i&&view==='q'?' cur':'')+(q.ph===2?' w':'')+'" data-go="'+k+'"'+(k<=firstOpen()?'':' disabled')+' aria-label="Question '+(k+1)+'">'+(k+1)+'</button>'}).join('')}
+function draw(){view='q';$('lvltabs').innerHTML=tabs();const q=order[i],r=res[i];
+ $('qtitle').textContent=SECS.length>1?'🌈 All levels':SECS[0].name;$('kcount').textContent=(i+1)+' / '+order.length;$('kdots').innerHTML=dotsHtml();
+ $('stage').innerHTML=(TWOSTEP&&!SECS.find(s=>s.id===q.sec).noWrite?(q.ph===2?'<span class="kphase w">② Write</span>':'<span class="kphase c">① Choose</span>'):'')+
+  '<div id="qbox"></div><div id="kfb"></div><div class="kact"><button class="kbtn ghost" id="prev"'+(i?'':' disabled')+'>← Previous</button><button class="kbtn" id="knext"'+(r?'':' disabled')+'>'+(i===order.length-1?'See my results 🏁':'Next →')+'</button></div>';
+ if(r)PAGE.review(q,r,$('qbox'),$('kfb'));else PAGE.ask(q,$('qbox'),$('kfb'),done);
+ $('prev').onclick=()=>{i--;draw()};$('knext').onclick=()=>{if(i===order.length-1)report();else{i++;draw()}}}
+function done(st,tries){res[i]={st:st,tries:tries};$('knext').disabled=false;$('kdots').innerHTML=dotsHtml();const q=order[i];if(AUTOSAY&&q.say)setTimeout(()=>speak(q.say),250);$('knext').focus({preventScroll:true})}
+function kfb(kind,title,body){return '<div class="kfb '+kind+'">'+title+(body?'<small>'+body+'</small>':'')+'</div>'}
+function report(){view='rep';$('lvltabs').innerHTML=tabs();$('kdots').innerHTML=dotsHtml();$('qtitle').textContent='Vos résultats';$('kcount').textContent='';
+ const n=order.length,c=s=>res.filter(x=>x&&x.st===s).length,sc=c(1)+c(2)*.5,pct=n?sc/n:0;
+ const strong=SECS.filter(s=>order.some(q=>q.sec===s.id)&&order.every((q,k)=>q.sec!==s.id||(res[k]&&res[k].st===1)));
+ const errs=order.map((q,k)=>[q,res[k]]).filter(p=>!p[1]||p[1].st!==1);
+ const line=q=>PAGE.line?PAGE.line(q):escH(plainT(q.s));
+ $('stage').innerHTML='<div class="krep"><div class="kbig">'+String(sc).replace('.5','½')+' <small>/ '+n+'</small></div>'+
+  '<p style="font-weight:800;font-size:1.1rem;margin:0">'+(pct>=.9?VERDICTS[0]:pct>=.6?VERDICTS[1]:VERDICTS[2])+'</p>'+
+  '<div class="ktally"><div class="a"><b>'+c(1)+'</b>first try</div><div class="b"><b>'+c(2)+'</b>second try</div><div class="c"><b>'+(n-c(1)-c(2))+'</b>answer shown</div></div>'+
+  '<h3>💪 Points forts</h3>'+(strong.length?'<div class="kstrong">'+strong.map(s=>'<span>'+escH(s.name)+'</span>').join('')+'</div>':'<p>No level without mistakes yet: keep going!</p>')+
+  '<h3>🔁 Erreurs à revoir</h3>'+(errs.length?'<ul class="kmist">'+errs.map(p=>{const q=p[0],r=p[1]||{tries:[]};const bad=(r.tries||[]).filter(t=>!t.ok).map(t=>escH(t.val));
+   return '<li class="'+(r.st===2?'r2':'')+'"><b>'+(q.ph===2?'✍️ ':'')+line(q)+'</b><span class="m">'+(bad.length?'You: <s>'+bad.join('</s> · <s>')+'</s> · ':'')+'Right: <strong>'+escH(plainT(q.a))+'</strong></span>'+(q.why?'<span class="m">'+q.why+'</span>':'')+'</li>'}).join('')+'</ul>':'<p>None. Bravo ! 🎉</p>')+
+  (PAGE.extra?PAGE.extra():'')+
+  '<p class="need" style="font-weight:600">'+ADVICE_END+'</p>'+
+  '<div class="kact"><button class="kbtn ghost" data-l="menu">☰ Choose another level</button><button class="kbtn" id="again">↻ Try again</button></div></div>';
+ $('again').onclick=()=>start(SECS.length>1?'all':SECS[0].id)}
+document.addEventListener('click',e=>{
+ const k=e.target.closest('.wk');if(k){const inp=LASTIN&&document.body.contains(LASTIN)&&!LASTIN.disabled?LASTIN:document.querySelector('.kin:not(:disabled)');if(inp){const s=inp.selectionStart==null?inp.value.length:inp.selectionStart,en=inp.selectionEnd==null?s:inp.selectionEnd;inp.value=inp.value.slice(0,s)+k.dataset.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1)}return}
+ const sy=e.target.closest('[data-say]');if(sy){speak(sy.dataset.say);return}
+ const g=e.target.closest('[data-go]');if(g){i=+g.dataset.go;draw();return}
+ const l=e.target.closest('[data-l]');if(l){if(l.dataset.l==='menu')showPicker();else start(l.dataset.l);return}
+ const gb=e.target.closest('.gen[data-g]');if(gb){PG=gb.dataset.g;try{localStorage.setItem('pgen',PG)}catch(x){}paintPersona();return}
+ if(e.target.id==='autosay'){AUTOSAY=!AUTOSAY;e.target.textContent='🔊 Voice: '+(AUTOSAY?'on':'off')}});
+
+(function(){const n=$('sname');if(n){n.value=PN;n.addEventListener('change',()=>{PN=cleanName(n.value);n.value=PN;try{localStorage.setItem('pname',PN)}catch(e){}})}paintPersona();showPicker()})();
+
+</script>
+</body>
+</html>
