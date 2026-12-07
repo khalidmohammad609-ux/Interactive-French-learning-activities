@@ -1,5 +1,11 @@
 # Changelog
 
+## 7 Dec 2026
+- ⬆️ Upgrade 3 uploaded activities to the 13 Nov standard, keeping each one's own exercise logic, look and sentences:
+  - « COD ou COI ? » (#20): same 20 sentences, same Step 1 (COD or COI?) and Step 2 (tap the words, hint then answer). Added: 4 rule cards with 🔊, « French in your English », 4 levels + menu + level bar, ② Write round (type the full answer, accent keys), ← Previous and clickable dots, name + un étudiant / une étudiante (the questions use the student's name), Points forts / Erreurs à revoir, results to the master page.
+  - « Négation au passé composé » (#23): same 20 sentences and the same mistake checker (it names the fault: pas after the participle, ne → n', wrong auxiliary…). Added: step cards with 🔊 and colour legend (auxiliary green, participle stem blue + ending pink), « French in your English », 4 levels, ① Choose round whose wrong options are the classic mistakes, ← Previous and dots, name + persona (« je suis venu / venue » follows the student), Points forts / Erreurs à revoir + mistakes by type, results.
+  - « QCM · Bienvenue à Luxembourg & Bruxelles » (#19): same 34 questions and explanations. Added: 8 levels by theme (last one mixes Luxembourg / Bruxelles traps), menu + bar, a hint on the 1st wrong answer, answer + explanation on the 2nd, options shuffled, 🔊, legend, « French in your English », name, Points forts / Erreurs à revoir, results.
+
 ## 4 Dec 2026 (3)
 - ⬆️ Upgrade « Badge des institutions » (#15) to the 13 Nov standard. The badge maker is kept as it was (same professions, institutions and sigles, responsibilities, badge and presentation sentences), now at the end of the page and pre-filled with the student's name and Madame / Monsieur. Added before it: 3 rule cards (à + institution → au / à la / à l' / aux · de + domain → du / de la / de l' / des · je suis + profession, no article, masculine / feminine) with 🔊, colour legend, « French in your English », the word bank, and 4 levels (16 questions, ① Choose then ② Write) in which the student plays themselves. Same link and settings as the uploaded version.
 

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Négation au passé composé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#f4f2fc;--surface:#fff;--surface-2:#ece8fa;--fg:#1c1838;--muted:#5b5680;--line:#d9d3f0;
+ --neg:#7c3aed;--avoir:#059669;--etre:#0e7490;--pres:#d9600a;--pp:#2563eb;--good:#1b8448;--warn:#b97700;--bad:#c62f3d;
+ --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;--k1:#d81b72;--k1s:#fde4f0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(60rem 30rem at 110% -10%,rgba(216,27,114,.14),transparent 60%),radial-gradient(50rem 30rem at -20% 30%,rgba(8,136,122,.12),transparent 60%),var(--bg);color:var(--fg);font-family:var(--body);font-size:1.05rem;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding-inline:16px;padding-block:24px 60px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+.c-neg{color:var(--neg);font-weight:800}.c-pres{color:var(--pres);font-weight:800}
+.gl{color:var(--muted);font-size:.85em;font-style:italic}
+header{display:grid;gap:14px;padding-block:10px 18px}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}.eyebrow b{color:#d81b72}
+h1{font-size:clamp(2.2rem,7.5vw,3.8rem);line-height:1;font-weight:800;letter-spacing:-.02em}h1 .n{color:#d81b72}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}
+.formula span{padding:7px 14px;border-radius:999px;color:#fff}.formula .plus{background:none;color:var(--muted);padding:0}
+.f-neg{background:var(--neg)}.f-aux{background:linear-gradient(90deg,var(--avoir),var(--etre))}.f-pp{background:var(--pp)}
+.lede{color:var(--muted);max-width:60ch;margin:0}
+.ex{font-size:1.08rem;margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff;overflow-wrap:anywhere}
+.watch{border-radius:16px;padding:14px 16px;border:2px dashed var(--bad);background:#fdf0f1}
+.watch h3{color:var(--bad);font-size:1.1rem;margin-bottom:6px}.watch p{margin:4px 0}
+.wrong{text-decoration:line-through;text-decoration-color:var(--bad);opacity:.85}
+.tbl-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:400px;font-size:.98rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}tr:last-child td{border-bottom:0}
+.prompt-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.aff{font-size:1.2rem;margin:2px 0 8px}
+.neg-line{font-size:1.2rem;line-height:2.2;overflow-wrap:anywhere}
+.neg-line .kin{display:inline-block;width:min(15em,100%);font-size:1.05rem;padding:6px 10px;border-color:var(--neg)}
+.gap{color:var(--neg);font-weight:800}
+.fb{margin-top:4px;padding:12px 14px;border-radius:12px;border-left:5px solid var(--cc,var(--muted));background:#faf8ff}
+.fb .chip{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:2px 9px;border-radius:999px;background:var(--cc);color:#fff;margin-right:6px;font-weight:700}
+.fb .type{font-weight:800;color:var(--cc)}.fb.ok{--cc:var(--good);background:#eaf8ef}
+.advice{margin:4px 0;padding:12px 14px;border-radius:14px;background:#eef3ff;border:1px solid var(--pp)}
+.kopt{font-family:var(--display)}
+.k-pres{--c:#d9600a;--s:#fff1e6}.k-av{--c:#059669;--s:#e5f7f0}.k-et{--c:#0e7490;--s:#e3f5f9}.k-all{--c:#d81b72;--s:#fde4f0}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:40px}
+
+
+/* ---- 13 Nov standard kit ---- */
+.kq{background:#fff;color:#1d1b33;border-radius:22px;padding:18px;border:3px solid var(--k1,#7c3aed);box-shadow:0 14px 30px -22px rgba(30,20,90,.55);display:flex;flex-direction:column;gap:14px;font-family:inherit}
+.kq h2{font-size:1.45rem;margin:0}
+.khead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kcount{font-weight:800;color:var(--k1,#7c3aed);font-variant-numeric:tabular-nums}
+.kname{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--k1s,#efe7ff);border-radius:14px;padding:10px 14px}
+.kname label{font-weight:800;color:var(--k1,#7c3aed)}
+#sname{flex:1 1 200px;min-width:0;font:inherit;font-size:1rem;padding:9px 12px;border-radius:10px;border:2px solid var(--k1,#7c3aed);background:#fff;color:#1d1b33}
+.kgen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kgen>span{font-weight:700}
+.gen{font:inherit;font-weight:700;border:3px solid #ddd6f3;background:#fff;color:#1d1b33;border-radius:999px;padding:6px 14px;cursor:pointer}
+.gen.on{border-color:var(--k1,#7c3aed);background:var(--k1s,#efe7ff)}
+.lvltabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:2px solid #f0ecfb}
+.lt{font:inherit;font-size:.85rem;font-weight:700;border:2px solid #e4def7;background:#fff;color:#1d1b33;border-radius:999px;padding:6px 12px;cursor:pointer}
+.lt.on{background:var(--k1,#7c3aed);border-color:var(--k1,#7c3aed);color:#fff}
+.klvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.klvl{font:inherit;text-align:left;cursor:pointer;background:var(--s,#fff);border:3px solid var(--c,#e4def7);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#1d1b33}
+.klvl:hover{transform:translateY(-2px)}
+.klvl b{font-size:1.05rem;color:var(--c,#1d1b33)}.klvl span{font-size:.92rem;color:#5b5873}.klvl em{font-style:normal;font-size:.8rem;font-weight:800;color:var(--k1,#7c3aed)}
+.klvl.all{background:linear-gradient(120deg,#fff1f8,#eef6ff,#f0fff6);border-color:var(--k1,#7c3aed)}
+.kdots{display:flex;flex-wrap:wrap;gap:6px}
+.kdot{width:26px;height:26px;border-radius:50%;border:none;background:#ece8f6;font:inherit;font-size:.72rem;font-weight:800;color:#6b6788;cursor:pointer;padding:0}
+.kdot:disabled{cursor:default;opacity:.5}
+.kdot.w{box-shadow:inset 0 0 0 2px #f59e0b}
+.kdot.cur{outline:3px solid var(--k1,#7c3aed);outline-offset:1px}
+.kdot.r1{background:#16a34a;color:#fff}.kdot.r2{background:#f59e0b;color:#fff}.kdot.r0{background:#dc2626;color:#fff}
+.kphase{align-self:flex-start;font-weight:800;border-radius:999px;padding:4px 12px;font-size:.9rem}
+.kphase.c{background:#dbeafe;color:#1d4ed8}.kphase.w{background:#fef3c7;color:#b45309}
+.kfb{border-radius:14px;padding:12px 16px;font-weight:600;line-height:1.5}
+.kfb.ok{background:#dcfce7;color:#166534}.kfb.hint{background:#fff7e6;color:#1d1b33;border:2px solid #f59e0b}.kfb.no{background:#fee2e2;color:#991b1b}
+.kfb small{display:block;font-weight:400;color:#1d1b33;margin-top:4px}
+.kact{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.kbtn{font:inherit;font-weight:800;padding:11px 22px;border-radius:999px;border:none;background:var(--k1,#7c3aed);color:#fff;cursor:pointer;font-size:1rem}
+.kbtn.ghost{background:#fff;color:var(--k1,#7c3aed);border:2px solid var(--k1,#7c3aed)}
+.kbtn:disabled{opacity:.4;cursor:default}
+.kbtn:focus-visible,.kdot:focus-visible,.lt:focus-visible,.klvl:focus-visible,.wk:focus-visible{outline:3px solid #111;outline-offset:2px}
+.wkeys{display:flex;flex-wrap:wrap;gap:6px}
+.wk{font:inherit;font-weight:800;min-width:40px;height:38px;border-radius:10px;border:2px solid #f59e0b;background:#fff7e6;color:#b45309;cursor:pointer}
+.kin{flex:1 1 240px;min-width:0;font:inherit;font-size:1.1rem;padding:11px 13px;border-radius:12px;border:3px solid #f59e0b;background:#fff;color:#1d1b33}
+.kin:disabled{border-color:#16a34a;color:#166534;font-weight:700}
+.krow{display:flex;gap:8px;flex-wrap:wrap}
+.kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.kopts{grid-template-columns:1fr}}
+.kopt{font:inherit;font-weight:700;font-size:1.02rem;padding:12px 14px;border-radius:14px;border:2px solid var(--c,#c7d2fe);background:var(--s,#eef2ff);color:#1d1b33;cursor:pointer;text-align:left}
+.kopt:disabled{cursor:default;opacity:.45}.kopt.wrong{opacity:.45;text-decoration:line-through}.kopt.right{opacity:1;background:#16a34a;border-color:#16a34a;color:#fff}
+.krep{display:flex;flex-direction:column;gap:16px}
+.kbig{font-size:3.6rem;font-weight:900;line-height:1;color:var(--k1,#7c3aed);font-variant-numeric:tabular-nums}.kbig small{font-size:1.3rem;color:#6b6788}
+.ktally{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ktally div{border-radius:14px;padding:10px 14px;background:#f4f1fd}.ktally b{display:block;font-size:1.6rem}
+.ktally .a b{color:#16a34a}.ktally .b b{color:#f59e0b}.ktally .c b{color:#dc2626}
+.kstrong{display:flex;flex-wrap:wrap;gap:8px}.kstrong span{background:#dcfce7;color:#166534;border-radius:999px;padding:6px 12px;font-weight:700}
+.kmist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kmist li{border-left:6px solid #dc2626;background:#fff5f5;border-radius:0 12px 12px 0;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
+.kmist li.r2{border-color:#f59e0b;background:#fffaf0}
+.kmist .m{font-size:.92rem;color:#5b5873}.kmist s{color:#dc2626}.kmist strong{color:#16a34a}
+.need{background:#fff7e6;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;font-weight:700}
+.say{font:inherit;font-size:.85rem;border:2px solid var(--c,var(--k1,#7c3aed));background:#fff;color:var(--c,var(--k1,#7c3aed));border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:middle}
+.say:hover{background:var(--c,var(--k1,#7c3aed));color:#fff}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rcard{background:var(--s,#f4f1fd);border-top:6px solid var(--c,#7c3aed);border-radius:16px;padding:14px 16px;color:#1d1b33}
+.rcard h3{color:var(--c,#7c3aed);font-size:1.12rem;margin:0 0 6px}
+.rcard p{margin:5px 0;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem;margin:6px 0}
+.legend>span{padding:3px 10px;border-radius:999px;background:#fff;border:2px solid #e4def7}
+.stm{color:#2563eb;font-weight:800}
+.end{color:#db2777;font-weight:800;background:#fce7f3;border-radius:4px;padding:0 2px}
+.aux{color:#059669;font-weight:800;background:#d1fae5;border-radius:4px;padding:0 3px}
+.novoice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:92vw;background:#1d1b33;color:#fff;border-radius:14px;padding:10px 16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.ksec{display:flex;flex-direction:column;gap:12px;margin:26px 0}
+.ksec>h2{font-size:1.6rem;margin:0}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Unité 4 · Le passé composé · <b>La négation</b></div>
+  <h1><span class="n">Ne</span>… <span class="n">pas</span> au passé composé</h1>
+  <div class="formula" aria-label="ne + auxiliary + pas + past participle"><span class="f-neg">ne</span><span class="plus">+</span><span class="f-aux">auxiliaire</span><span class="plus">+</span><span class="f-neg">pas</span><span class="plus">+</span><span class="f-pp">participe passé</span></div>
+  <p class="lede">In the passé composé, <span class="c-neg">ne … pas</span> goes around the <b>auxiliary</b> only. The past participle stays outside, after <span class="c-neg">pas</span>. Read the steps, then practise in four short levels: first <b>① choose</b>, then <b>② write</b> the same sentences.</p>
+</header>
+
+<div class="ksec"><h2>Step by step 🔎</h2>
+ <div class="legend">🎨 <span><span class="c-neg">ne … pas</span></span><span><span class="aux">auxiliary</span></span><span><span class="stm">participle stem</span><span class="end">ending</span></span><span><span class="c-pres">present-tense verb</span></span></div>
+ <div class="rules">
+  <div class="rcard" style="--c:#d9600a;--s:#fff1e6"><h3>1 · In the present, ne … pas wraps the verb</h3>
+   <p>There is only <b>one</b> verb, so <span class="c-neg">ne … pas</span> goes around it.</p>
+   <div class="ex">Je <span class="c-pres">parle</span>. → Je <span class="c-neg">ne</span> <span class="c-pres">parle</span> <span class="c-neg">pas</span>. <button class="say" data-say="Je parle. Je ne parle pas.">🔊</button></div></div>
+  <div class="rcard" style="--c:#059669;--s:#e5f7f0"><h3>2 · The passé composé has two pieces</h3>
+   <p>The <b>auxiliary</b> (avoir or être) is the conjugated verb. The <span class="stm">participle</span> does not change with ne … pas.</p>
+   <div class="ex">J'<span class="aux">ai</span> <span class="stm">parlé</span>. · Il <span class="aux">a</span> <span class="stm">écrit</span>. · Elle <span class="aux">est</span> <span class="stm">rentré</span><span class="end">e</span>. <button class="say" data-say="J'ai parlé. Il a écrit. Elle est rentrée.">🔊</button></div></div>
+  <div class="rcard" style="--c:#7c3aed;--s:#f1ebff"><h3>3 · Ne … pas wraps the auxiliary</h3>
+   <p>Treat the auxiliary like the single verb of card 1: <span class="c-neg">ne</span> before it, <span class="c-neg">pas</span> right after it.</p>
+   <div class="ex">J'ai parlé. → Je <span class="c-neg">n'</span><span class="aux">ai</span> <span class="c-neg">pas</span> <span class="stm">parlé</span>. <button class="say" data-say="J'ai parlé. Je n'ai pas parlé.">🔊</button></div></div>
+  <div class="rcard" style="--c:#0e7490;--s:#e3f5f9"><h3>4 · Ne becomes n' before a vowel</h3>
+   <p>All forms of <b>avoir</b> start with a vowel → always <span class="c-neg">n'</span>. With <b>être</b>, look at the first letter: <span class="c-neg">n'</span>es, <span class="c-neg">n'</span>est, <span class="c-neg">n'</span>êtes, but <span class="c-neg">ne</span> suis, <span class="c-neg">ne</span> sommes, <span class="c-neg">ne</span> sont.</p>
+   <div class="ex">Il <span class="c-neg">n'</span><span class="aux">a</span> <span class="c-neg">pas</span> <span class="stm">écrit</span> la lettre. <button class="say" data-say="Il n'a pas écrit la lettre.">🔊</button></div></div>
+  <div class="rcard" style="--c:#2563eb;--s:#eaf1ff"><h3>5 · With être, the agreement stays</h3>
+   <p>The participle keeps its <span class="end">-e</span> / <span class="end">-s</span>. Negation does not change agreement.</p>
+   <div class="ex">Elle <span class="c-neg">n'</span><span class="aux">est</span> <span class="c-neg">pas</span> <span class="stm">rentré</span><span class="end">e</span>. <button class="say" data-say="Elle n'est pas rentrée.">🔊</button></div>
+   <div class="ex">Lundi dernier, je <span class="c-neg">ne</span> <span class="aux">suis</span> <span class="c-neg">pas</span> <span class="stm">venu</span><span class="end">(e)</span>. <button class="say" data-say="Lundi dernier, je ne suis pas venu.">🔊</button></div></div>
+ </div>
+ <div class="watch"><h3>Watch out</h3>
+  <p><span class="wrong">Je n'ai parlé pas.</span> → <b>pas</b> never goes after the participle.</p>
+  <p><span class="wrong">Il n'a pas la lettre écrit.</span> → the object comes <b>after</b> the participle: Il n'a pas écrit la lettre.</p>
+  <p><span class="wrong">Je ne ai pas parlé.</span> → before a vowel, <b>ne</b> becomes <b>n'</b>.</p></div>
+ <div class="tbl-wrap"><table>
+  <tr><th>Pronoun</th><th style="color:var(--avoir)">avoir (negative)</th><th style="color:var(--etre)">être (negative)</th></tr>
+  <tr><td>je</td><td><span class="c-neg">n'</span><span class="aux">ai</span> <span class="c-neg">pas</span></td><td><span class="c-neg">ne</span> <span class="aux">suis</span> <span class="c-neg">pas</span></td></tr>
+  <tr><td>tu</td><td><span class="c-neg">n'</span><span class="aux">as</span> <span class="c-neg">pas</span></td><td><span class="c-neg">n'</span><span class="aux">es</span> <span class="c-neg">pas</span></td></tr>
+  <tr><td>il / elle / on</td><td><span class="c-neg">n'</span><span class="aux">a</span> <span class="c-neg">pas</span></td><td><span class="c-neg">n'</span><span class="aux">est</span> <span class="c-neg">pas</span></td></tr>
+  <tr><td>nous</td><td><span class="c-neg">n'</span><span class="aux">avons</span> <span class="c-neg">pas</span></td><td><span class="c-neg">ne</span> <span class="aux">sommes</span> <span class="c-neg">pas</span></td></tr>
+  <tr><td>vous</td><td><span class="c-neg">n'</span><span class="aux">avez</span> <span class="c-neg">pas</span></td><td><span class="c-neg">n'</span><span class="aux">êtes</span> <span class="c-neg">pas</span></td></tr>
+  <tr><td>ils / elles</td><td><span class="c-neg">n'</span><span class="aux">ont</span> <span class="c-neg">pas</span></td><td><span class="c-neg">ne</span> <span class="aux">sont</span> <span class="c-neg">pas</span></td></tr>
+ </table></div>
+ <h2>French in your English 🇫🇷 → 🇬🇧</h2>
+ <div class="rules">
+  <div class="rcard" style="--c:#7c3aed;--s:#f6f2ff"><h3>pas → pace 👣</h3><p><b>pas</b> means « a step » (English <b>pace</b>). Old French said <i>je ne marche pas</i>, « I don't walk (even) a step »; then pas spread to every verb.</p></div>
+  <div class="rcard" style="--c:#d81b72;--s:#fff0f6"><h3>négation → negative</h3><p>Latin <i>negare</i>, « to say no », gave <b>negation</b>, <b>negative</b> and <b>deny</b>.</p></div>
+  <div class="rcard" style="--c:#059669;--s:#eefaf5"><h3>auxiliaire → auxiliary</h3><p>Latin <i>auxilium</i>, « help ». The auxiliary is the « helping » verb, the one that carries the tense.</p></div>
+  <div class="rcard" style="--c:#2563eb;--s:#eef4ff"><h3>participe → participle</h3><p>Latin <i>participium</i>, « sharing »: it takes part of the verb and part of the adjective, which is why it can agree (-e, -s).</p></div>
+ </div>
+</div>
+<section class="kq" id="practice" aria-live="polite">
+  <div class="kname"><label for="sname">👤 Your first name</label><input id="sname" maxlength="40" autocomplete="off" placeholder="Write your first name"></div>
+  <div class="kgen"><span>Je suis…</span><button class="gen" data-g="m">👨🏽 un étudiant</button><button class="gen" data-g="f">👩🏽 une étudiante</button><button class="gen" id="autosay" type="button">🔊 Voice: on</button></div>
+  <div class="khead"><h2 id="qtitle">Choose your level</h2><div class="kcount" id="kcount"></div></div>
+  <div class="lvltabs" id="lvltabs"></div>
+  <div class="kdots" id="kdots"></div>
+  <div id="stage"></div>
+</section>
+<footer>French A1–A2 · Rashtriya Raksha University · SICSSL</footer>
+</div>
+<script>
+const ALLSECS = [
+ {
+  "id": "l1",
+  "icon": "🟠",
+  "tab": "Présent",
+  "k": "k-pres",
+  "name": "🟠 Niveau 1 · Présent: ne + verbe + pas",
+  "learn": "One verb only: ne … pas goes around it. The base of everything."
+ },
+ {
+  "id": "l2",
+  "icon": "🟣",
+  "tab": "Avoir",
+  "k": "k-av",
+  "name": "🟣 Niveau 2 · Passé composé with avoir",
+  "learn": "ne + auxiliary + pas + participle. avoir starts with a vowel → always n'."
+ },
+ {
+  "id": "l3",
+  "icon": "🟢",
+  "tab": "Être",
+  "k": "k-et",
+  "name": "🟢 Niveau 3 · Passé composé with être",
+  "learn": "Same frame. ne or n'? Look at the first letter. The agreement stays."
+ },
+ {
+  "id": "l4",
+  "icon": "⭐",
+  "tab": "Together",
+  "k": "k-all",
+  "name": "⭐ Niveau 4 · All together",
+  "learn": "Avoir and être mixed: find the auxiliary, then wrap it."
+ }
+];
+const Q = [
+ {
+  "sec": "l2",
+  "cat": "avoir",
+  "aff": "J'ai parlé au ministre [minister].",
+  "pre": "Je",
+  "post": "au ministre [minister].",
+  "ans": "n'ai pas parlé",
+  "a": "n'ai pas parlé",
+  "s": "Je ___ au ministre.",
+  "say": "Je n'ai pas parlé au ministre."
+ },
+ {
+  "sec": "l2",
+  "cat": "avoir",
+  "aff": "Lundi dernier, nous avons travaillé.",
+  "pre": "Lundi dernier, nous",
+  "post": ".",
+  "ans": "n'avons pas travaillé",
+  "a": "n'avons pas travaillé",
+  "s": "Lundi dernier, nous ___ .",
+  "say": "Lundi dernier, nous n'avons pas travaillé."
+ },
+ {
+  "sec": "l3",
+  "cat": "etre",
+  "aff": "Elle est rentrée à l'ambassade [embassy].",
+  "pre": "Elle",
+  "post": "à l'ambassade [embassy].",
+  "ans": "n'est pas rentrée",
+  "a": "n'est pas rentrée",
+  "s": "Elle ___ à l'ambassade.",
+  "say": "Elle n'est pas rentrée à l'ambassade."
+ },
+ {
+  "sec": "l1",
+  "cat": "present",
+  "aff": "Le ministre [minister] parle anglais.",
+  "pre": "Le ministre [minister]",
+  "post": "anglais.",
+  "ans": "ne parle pas",
+  "a": "ne parle pas",
+  "s": "Le ministre ___ anglais.",
+  "say": "Le ministre ne parle pas anglais."
+ },
+ {
+  "sec": "l2",
+  "cat": "avoir",
+  "aff": "Il a écrit la lettre.",
+  "pre": "Il",
+  "post": "la lettre.",
+  "ans": "n'a pas écrit",
+  "a": "n'a pas écrit",
+  "s": "Il ___ la lettre.",
+  "say": "Il n'a pas écrit la lettre."
+ },
+ {
+  "sec": "l3",
+  "cat": "etre",
+  "aff": "Lundi dernier, je suis [[venu|venue]] à la réunion.",
+  "pre": "Lundi dernier, je",
+  "post": "à la réunion.",
+  "ans": "ne suis pas [[venu|venue]]",
+  "a": "ne suis pas [[venu|venue]]",
+  "s": "Lundi dernier, je ___ à la réunion.",
+  "say": "Lundi dernier, je ne suis pas [[venu|venue]] à la réunion."
+ },
+ {
+  "sec": "l2",
+  "cat": "avoir",
+  "aff": "Vous avez signé [signed] l'accord [agreement].",
+  "pre": "Vous",
+  "post": "l'accord [agreement].",
+  "ans": "n'avez pas signé",
+  "a": "n'avez pas signé",
+  "s": "Vous ___ l'accord.",
+  "say": "Vous n'avez pas signé l'accord."
+ },
+ {
+  "sec": "l3",
+  "cat": "etre",
+  "aff": "Les diplomates [diplomats] sont arrivés à Bruxelles.",
+  "pre": "Les diplomates [diplomats]",
+  "post": "à Bruxelles.",
+  "ans": "ne sont pas arrivés",
+  "a": "ne sont pas arrivés",
+  "s": "Les diplomates ___ à Bruxelles.",
+  "say": "Les diplomates ne sont pas arrivés à Bruxelles."
+ },
+ {
+  "sec": "l1",
+  "cat": "present",
+  "aff": "Nous travaillons le samedi.",
+  "pre": "Nous",
+  "post": "le samedi.",
+  "ans": "ne travaillons pas",
+  "a": "ne travaillons pas",
+  "s": "Nous ___ le samedi.",
+  "say": "Nous ne travaillons pas le samedi."
+ },
+ {
+  "sec": "l2",
+  "cat": "avoir",
+  "aff": "@@N, tu as fini le rapport [report].",
+  "pre": "@@N, tu",
+  "post": "le rapport [report].",
+  "ans": "n'as pas fini",
+  "a": "n'as pas fini",
+  "s": "@@N, tu ___ le rapport.",
+  "say": "@@N, tu n'as pas fini le rapport."
+ },
+ {
+  "sec": "l3",
+  "cat": "etre",
+  "aff": "Elles sont allées à Paris.",
+  "pre": "Elles",
+  "post": "à Paris.",
+  "ans": "ne sont pas allées",
+  "a": "ne sont pas allées",
+  "s": "Elles ___ à Paris.",
+  "say": "Elles ne sont pas allées à Paris."
+ },
+ {
+  "sec": "l4",
+  "cat": "avoir",
+  "aff": "Ils ont choisi la date.",
+  "pre": "Ils",
+  "post": "la date.",
+  "ans": "n'ont pas choisi",
+  "a": "n'ont pas choisi",
+  "s": "Ils ___ la date.",
+  "say": "Ils n'ont pas choisi la date."
+ },
+ {
+  "sec": "l1",
+  "cat": "present",
+  "aff": "Elle finit le rapport [report] ce soir.",
+  "pre": "Elle",
+  "post": "le rapport [report] ce soir.",
+  "ans": "ne finit pas",
+  "a": "ne finit pas",
+  "s": "Elle ___ le rapport ce soir.",
+  "say": "Elle ne finit pas le rapport ce soir."
+ },
+ {
+  "sec": "l3",
+  "cat": "etre",
+  "aff": "La délégation [delegation] est partie hier.",
+  "pre": "La délégation [delegation]",
+  "post": "hier.",
+  "ans": "n'est pas partie",
+  "a": "n'est pas partie",
+  "s": "La délégation ___ hier.",
+  "say": "La délégation n'est pas partie hier."
+ },
+ {
+  "sec": "l4",
+  "cat": "avoir",
+  "aff": "J'ai fait la présentation [presentation].",
+  "pre": "Je",
+  "post": "la présentation [presentation].",
+  "ans": "n'ai pas fait",
+  "a": "n'ai pas fait",
+  "s": "Je ___ la présentation.",
+  "say": "Je n'ai pas fait la présentation."
+ },
+ {
+  "sec": "l4",
+  "cat": "etre",
+  "aff": "Nous sommes restés à l'hôtel.",
+  "pre": "Nous",
+  "post": "à l'hôtel.",
+  "ans": "ne sommes pas restés",
+  "a": "ne sommes pas restés",
+  "s": "Nous ___ à l'hôtel.",
+  "say": "Nous ne sommes pas restés à l'hôtel."
+ },
+ {
+  "sec": "l4",
+  "cat": "avoir",
+  "aff": "Le collègue espagnol a présenté le projet [project].",
+  "pre": "Le collègue espagnol",
+  "post": "le projet [project].",
+  "ans": "n'a pas présenté",
+  "a": "n'a pas présenté",
+  "s": "Le collègue espagnol ___ le projet.",
+  "say": "Le collègue espagnol n'a pas présenté le projet."
+ },
+ {
+  "sec": "l1",
+  "cat": "present",
+  "aff": "Je choisis la date.",
+  "pre": "Je",
+  "post": "la date.",
+  "ans": "ne choisis pas",
+  "a": "ne choisis pas",
+  "s": "Je ___ la date.",
+  "say": "Je ne choisis pas la date."
+ },
+ {
+  "sec": "l4",
+  "cat": "etre",
+  "aff": "Marie et Léa, vous êtes rentrées tard.",
+  "pre": "Marie et Léa, vous",
+  "post": "tard.",
+  "ans": "n'êtes pas rentrées",
+  "a": "n'êtes pas rentrées",
+  "s": "Marie et Léa, vous ___ tard.",
+  "say": "Marie et Léa, vous n'êtes pas rentrées tard."
+ },
+ {
+  "sec": "l4",
+  "cat": "avoir",
+  "aff": "Hier, l'ambassadeur [ambassador] a voulu parler au ministre [minister].",
+  "pre": "Hier, l'ambassadeur [ambassador]",
+  "post": "parler au ministre [minister].",
+  "ans": "n'a pas voulu",
+  "a": "n'a pas voulu",
+  "s": "Hier, l'ambassadeur ___ parler au ministre.",
+  "say": "Hier, l'ambassadeur n'a pas voulu parler au ministre."
+ }
+];
+const TWOSTEP = true;
+const PERSONA = true;
+const VERDICTS = ["Excellent ! 🎉 You wrap the auxiliary every time.", "Bien ! 👍 Look at the errors below and the advice.", "Read the step cards again, then do one level at a time. 💪"];
+const ADVICE_END = "The frame to learn by heart: ne + auxiliary + pas + participle. Say three examples aloud: « Je n'ai pas parlé. Elle n'est pas rentrée. Nous ne sommes pas restés. »";
+
+/* ===== original checking logic (unchanged) ===== */
+var CATS = {
+  avoir:{name:"Avoir", color:"var(--avoir)", rule:"Passé composé with avoir: ne + auxiliary + pas + participle."},
+  etre:{name:"Être", color:"var(--etre)", rule:"Passé composé with être: ne + auxiliary + pas + participle. The participle keeps its agreement."},
+  present:{name:"Présent (contrast)", color:"var(--pres)", rule:"This sentence is in the present: there is only one verb, so ne + verb + pas."}
+};
+var TYPES = {"accent":"Accent mistake","apostrophe":"apostrophe missing in n'","both-missing":"ne and pas both missing","pas-missing":"pas missing","ne-missing":"ne missing","added-aux":"auxiliary added in a present-tense sentence","pas-after-pp":"pas placed after the participle","order":"word order","elision-missing":"ne should become n'","elision-wrong":"n' used before a consonant","wrong-aux":"wrong auxiliary (avoir/être swapped)","aux-person":"auxiliary in the wrong person","pp-missing":"participle missing","agreement":"agreement changed","participle":"wrong participle","verb-form":"wrong verb form","other":"other mistake"};
+var TYPE_TIP = {"apostrophe":"Write n' with an apostrophe, joined to the next word: n'a, n'est.","both-missing":"You need both parts: ne (or n') before the conjugated verb and pas after it.","pas-missing":"Add pas right after the conjugated verb.","ne-missing":"Add ne (or n') before the conjugated verb.","added-aux":"Keep the verb as it is in the sentence. Do not add avoir or être.","pas-after-pp":"pas comes right after the auxiliary, before the participle.","order":"Order: ne + conjugated verb + pas (+ participle).","elision-missing":"The next word starts with a vowel, so write n' and join it: n'a, n'ai, n'est…","elision-wrong":"The next word starts with a consonant, so keep ne with a space: ne suis, ne sont…","wrong-aux":"Keep the same auxiliary as the affirmative sentence.","aux-person":"Keep the auxiliary in the same person as the affirmative sentence.","pp-missing":"Write the participle after pas.","agreement":"Copy the participle exactly as in the affirmative, with its -e / -s.","participle":"Copy the participle from the affirmative sentence unchanged.","verb-form":"Copy the verb from the affirmative sentence unchanged.","other":"Compare your words with the affirmative sentence: only ne and pas are added."};
+var ADVICE_T = {"accent":"Copy the verb carefully from the affirmative sentence: é, ê and è are part of the spelling.","apostrophe":"n' always takes an apostrophe: n'ai, n'a, n'est. Use the ' key under the answer box.","both-missing":"Every negative sentence needs both ne (n') and pas. Say the 'sandwich' aloud: ne … pas.","pas-missing":"Remember that French negation has two parts. ne alone is not enough: add pas.","ne-missing":"In written French, keep ne (n'). Spoken French often drops it, but your exam will not.","added-aux":"Before you answer, count the verbs: one verb means present tense, so no auxiliary.","pas-after-pp":"Think 'sandwich': ne + auxiliary + pas is the sandwich. The participle comes after the bread.","order":"Learn the frame by heart: ne + auxiliary + pas + participle. Say three examples aloud.","elision-missing":"Before a vowel, ne becomes n': n'ai, n'as, n'a, n'avons, n'avez, n'ont, n'est, n'êtes.","elision-wrong":"Only use n' before a vowel. With suis, sommes, sont, keep ne.","wrong-aux":"Negation never changes the auxiliary: keep avoir or être from the affirmative.","aux-person":"Check the subject before you write the auxiliary, and revise the table above.","pp-missing":"The passé composé always needs its participle after pas.","agreement":"With être, the participle agrees with the subject, and it keeps that agreement in the negative.","participle":"The participle does not change in the negative. Copy it from the affirmative.","verb-form":"In present-tense sentences, copy the verb exactly and put ne … pas around it.","other":"Re-read steps 3 and 4 above, then try again."};
+var AUX_AV=["ai","as","a","avons","avez","ont"], AUX_ET=["suis","es","est","sommes","êtes","sont"];
+function plain(s){return s.replace(/\s*\[[^\]]*\]/g,"");}
+function stripAcc(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"");}
+function nnorm(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s*'\s*/g,"'").replace(/\s+/g," ").trim().replace(/[\s.!?;:,]+$/,"").trim();}
+function toks(s){return s.replace(/'/g,"' ").split(" ").filter(Boolean);}
+function isAux(w){return AUX_AV.indexOf(w)>=0||AUX_ET.indexOf(w)>=0;}
+function core(u,it){var p=nnorm(plain(it.pre)), q=nnorm(plain(it.post));
+  if(p && u.indexOf(p+" ")===0) u=u.slice(p.length+1);
+  else if(p.slice(-2)===" je" && u.indexOf(p.slice(0,-3)+" je ")===0) u=u.slice(p.length+1);
+  if(q && u.length>q.length && u.slice(-q.length)===q) u=u.slice(0,-q.length).trim();
+  return u;}
+function check(raw,it){var u=core(nnorm(raw),it), e=nnorm(it.ans); if(u===e) return {ok:true}; return {ok:false, type:classify(u,it), core:u};}
+function classify(u,it){var e=nnorm(it.ans);
+  if(stripAcc(u)===stripAcc(e)) return "accent";
+  var t=toks(u), te=toks(e);
+  if(t.indexOf("n")>=0) return "apostrophe";
+  var neIdx=-1; for(var i=0;i<t.length;i++){ if(t[i]==="ne"||t[i]==="n'"){neIdx=i;break;} }
+  var pasIdx=t.indexOf("pas");
+  if(neIdx<0&&pasIdx<0) return "both-missing";
+  if(pasIdx<0) return "pas-missing";
+  if(neIdx<0) return "ne-missing";
+  if(it.cat==="present"){
+    for(var j=0;j<t.length;j++){ if(isAux(t[j]) && te.indexOf(t[j])<0) return "added-aux"; }
+    if(pasIdx!==neIdx+2) return "order";
+    if(t[neIdx]!==te[0]) return te[0]==="n'"?"elision-missing":"elision-wrong";
+    var v=t[neIdx+1]; if(stripAcc(v)===stripAcc(te[1])) return "accent"; return "verb-form";}
+  var ppIdx=-1;
+  for(var k=neIdx+1;k<t.length;k++){ var w=t[k]; if(w!=="pas"&&!isAux(w)&&w!=="ne"&&w!=="n'"){ppIdx=k;break;} }
+  if(ppIdx>=0 && pasIdx>ppIdx) return "pas-after-pp";
+  if(pasIdx!==neIdx+2) return "order";
+  var aux=t[neIdx+1];
+  if(aux!==te[1]){ var av=AUX_AV.indexOf(aux)>=0, et=AUX_ET.indexOf(aux)>=0;
+    if((it.cat==="avoir"&&et)||(it.cat==="etre"&&av)) return "wrong-aux";
+    if(av||et) return "aux-person"; if(stripAcc(aux)===stripAcc(te[1])) return "accent"; return "order";}
+  if(t[neIdx]!==te[0]) return te[0]==="n'"?"elision-missing":"elision-wrong";
+  var pp=t[pasIdx+1], ep=te[3];
+  if(!pp) return "pp-missing"; if(stripAcc(pp)===stripAcc(ep)) return "accent";
+  if(pp.replace(/e?s?$/,"")===ep.replace(/e?s?$/,"")) return "agreement"; return "participle";}
+function parts(it){var te=toks(nnorm(it.ans)); return {ne:te[0], verb:te[1], pp:te[3]||null};}
+function accentTip(u,it){var a=toks(u), b=toks(nnorm(it.ans));
+  for(var i=0;i<b.length;i++){ if(a[i]!==b[i] && a[i] && stripAcc(a[i])===stripAcc(b[i])) return "Check the accents in «"+b[i]+"»: you wrote «"+a[i]+"»."; }
+  return "Your words are right, but an accent is wrong or missing.";}
+function gloss(s){return escH(s).replace(/\[([^\]]*)\]/g,'<span class="gl">($1)</span>');}
+/* ===== ① Choose: wrong options are the classic mistakes, so the same checker names the fault ===== */
+function distract(it){const te=toks(nnorm(it.ans)),J=a=>a.join(' ').replace(/' /g,"'"),out=[];const add=x=>{if(x!==nnorm(it.ans)&&out.indexOf(x)<0)out.push(x)};
+ const other=ne=>ne==="n'"?'ne':"n'";
+ if(it.cat==='present'){const ne=te[0],v=te[1];add(J([ne,'pas',v]));add(J([ne,v]));add(J([other(ne),v,'pas']));add(J([v,'pas']));}
+ else{const ne=te[0],aux=te[1],pp=te[3];add(J([ne,aux,pp,'pas']));add(J([other(ne),aux,'pas',pp]));
+  let k=AUX_AV.indexOf(aux),sw=k>-1?AUX_ET[k]:AUX_ET.indexOf(aux)>-1?AUX_AV[AUX_ET.indexOf(aux)]:null;if(sw)add(J([/^[aeiouéêè]/.test(sw)?"n'":'ne',sw,'pas',pp]));add(J([ne,aux,pp]));}
+ return out.slice(0,3)}
+const PAGE={
+ ask(q,box,fb,done){const cat=CATS[q.cat],p=parts(q),tries=[];
+  box.innerHTML='<div class="prompt-label">Affirmative</div><div class="aff">'+gloss(q.aff)+' <button class="say" data-say="'+escH(plain(q.aff))+'">🔊</button></div><div class="prompt-label">'+(q.ph===2?'Write the negative':'Choose the negative')+'</div>'+
+   '<div class="neg-line">'+gloss(q.pre)+' '+(q.ph===2?'<input id="win" class="kin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing words">':'<span class="gap">______</span>')+' '+gloss(q.post)+'</div>'+
+   (q.ph===2?keysHtml()+'<div class="krow"><button class="kbtn" id="wchk">Check</button></div>':'<div class="kopts" id="opts"></div>');
+  const clue=()=>{const vowel=/^[aeiouéêèh]/.test(p.verb);return (q.cat==='present'?'The verb here is «'+p.verb+'». ':'The auxiliary here is «'+p.verb+'». ')+(vowel?"It starts with a vowel, so ne → n'.":'It starts with a consonant, so ne stays ne.')};
+  const why=q.cat==='present'?'Present tense, one verb: ne … pas goes around «'+p.verb+'».':'ne … pas goes around the auxiliary «'+p.verb+'»'+(p.ne==="n'"?" (ne → n' before a vowel)":'')+'; «'+p.pp+'» comes after pas.';
+  q.why=why;
+  const right=()=>{fb.innerHTML='<div class="fb ok"><b>✓ Correct!</b> '+gloss(q.pre)+' <b>'+escH(q.ans)+'</b> '+gloss(q.post)+'</div>'};
+  const shown=type=>{fb.innerHTML='<div class="fb" style="--cc:var(--bad)"><span class="chip">Answer</span><span class="type">'+TYPES[type]+'</span><p style="margin:6px 0 2px">'+gloss(q.pre)+' <b class="c-neg">'+escH(q.ans)+'</b> '+gloss(q.post)+'</p><p style="margin:2px 0">'+why+'</p></div>'};
+  const hint=(type,core)=>{const tip=type==='accent'?accentTip(core,q):TYPE_TIP[type];
+   fb.innerHTML='<div class="fb" style="--cc:'+cat.color+'"><span class="chip">'+cat.name+'</span><span class="type">Not quite — '+TYPES[type]+'</span><p style="margin:6px 0 2px">'+cat.rule+'</p><p style="margin:2px 0">'+clue()+'</p><p style="margin:2px 0"><b>Tip:</b> '+tip+'</p><p style="margin:4px 0 0">Try once more.</p></div>'};
+  if(q.ph!==2){const box2=box.querySelector('#opts');
+   shuffle([nnorm(q.ans)].concat(distract(q))).forEach(o=>{const b=document.createElement('button');b.className='kopt';b.textContent=o;b.onclick=()=>{
+    if(o===nnorm(q.ans)){tries.push({val:o,ok:true});b.classList.add('right');box2.querySelectorAll('.kopt').forEach(x=>x.disabled=true);right();done(tries.length===1?1:2,tries);return}
+    const type=classify(o,q);tries.push({val:o,ok:false,type:type});b.classList.add('wrong');b.disabled=true;
+    if(tries.length===1){hint(type,o);return}
+    box2.querySelectorAll('.kopt').forEach(x=>{x.disabled=true;if(x.textContent===nnorm(q.ans))x.classList.add('right')});shown(type);done(0,tries)};box2.appendChild(b)});
+   return}
+  const inp=box.querySelector('#win');inp.focus({preventScroll:true});
+  const go=()=>{if(!inp.value.trim())return;const r=check(inp.value,q);
+   if(r.ok){tries.push({val:inp.value.trim(),ok:true});right();inp.disabled=true;box.querySelector('#wchk').disabled=true;done(tries.length===1?1:2,tries);return}
+   tries.push({val:inp.value.trim(),ok:false,type:r.type});
+   if(tries.length===1){hint(r.type,r.core);inp.select();return}
+   shown(r.type);inp.disabled=true;box.querySelector('#wchk').disabled=true;done(0,tries)};
+  box.querySelector('#wchk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}},
+ review(q,r,box,fb){box.innerHTML='<div class="prompt-label">Affirmative</div><div class="aff">'+gloss(q.aff)+'</div>';
+  const bad=r.tries.filter(t=>!t.ok).map(t=>escH(t.val)+(t.type?' <i>('+TYPES[t.type]+')</i>':''));
+  fb.innerHTML='<div class="fb '+(r.st===1?'ok':'')+'" style="--cc:'+(r.st===1?'var(--good)':r.st===2?'var(--warn)':'var(--bad)')+'"><p style="margin:0">'+gloss(q.pre)+' <b class="c-neg">'+escH(q.ans)+'</b> '+gloss(q.post)+' <button class="say" data-say="'+escH(q.say)+'">🔊</button></p>'+(bad.length?'<p style="margin:4px 0 0">You tried: '+bad.join(' · ')+'</p>':'')+'</div>'},
+ line(q){return gloss(q.pre)+' <b>___</b> '+gloss(q.post)},
+ extra(){const by={};res.forEach(r=>r&&r.tries.forEach(t=>{if(!t.ok&&t.type)by[t.type]=(by[t.type]||0)+1}));const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+  if(!ks.length)return '';return '<h3>🔍 Mistakes by type</h3><ul>'+ks.map(k=>'<li>'+TYPES[k]+': <b>'+by[k]+'</b></li>').join('')+'</ul><div class="advice"><b>Advice:</b> '+ADVICE_T[ks[0]]+'</div>'}
+};
+
+const $=id=>document.getElementById(id);
+const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plainT=s=>String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
+/* 🔊 the device's French voice */
+let VOICE=null;function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));VOICE=v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let AUTOSAY=true;
+let _utt=null,_nvShown=false;
+function noVoice(m){if(_nvShown)return;_nvShown=true;const b=document.createElement('div');b.className='novoice';b.textContent='🔇 '+m;document.body.appendChild(b);setTimeout(()=>b.remove(),7000)}
+function speak(t){try{t=plainT(t);if(!t)return;const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){noVoice('This browser cannot read aloud. Try Chrome or Safari.');return}
+ if(!VOICE)pickVoice();if(!VOICE&&s.getVoices().length)noVoice('No French voice on this device, so another voice reads the text. Add French in your phone\'s text-to-speech settings.');
+ const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:'fr-FR';if(VOICE)u.voice=VOICE;u.rate=.9;u.volume=1;u.pitch=PG==='f'?1.2:(PG==='m'?.88:1);u.onend=u.onerror=()=>{_utt=null};_utt=u;s.speak(u);if(s.paused)s.resume()};
+ if(s.speaking||s.pending){s.cancel();setTimeout(go,150)}else go()}catch(e){}}
+/* typed answers: capitals, spaces, punctuation and curly apostrophes ignored; accents count */
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFC').replace(/[’‘`´ʼ]/g,"'").replace(/[.,!?;:«»"()…–—-]/g,' ').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
+function keysHtml(){return '<div class="wkeys">'+['é','è','ê','à','ç','ô','î',"'"].map(k=>'<button type="button" class="wk" data-k="'+(k==="'"?'&#39;':k)+'">'+k+'</button>').join('')+'</div>'}
+let LASTIN=null;
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('kin'))LASTIN=e.target});
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+/* persona: the student plays themselves */
+let PN='',PG='';try{PN=localStorage.getItem('pname')||'';PG=localStorage.getItem('pgen')||''}catch(e){}
+const cleanName=t=>String(t||'').replace(/[^A-Za-zÀ-ÿऀ-ॿ' -]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+function tok(s){if(typeof s!=='string')return s;return s.replace(/@@N/g,PN||'…').replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>PG==='f'?b:a)}
+function deepTok(x){if(Array.isArray(x))return x.map(deepTok);if(x&&typeof x==='object'){const o={};for(const k in x)o[tok(k)]=deepTok(x[k]);return o}return tok(x)}
+function personaReady(){const n=$('sname');PN=cleanName(n?n.value:PN);if(n)n.value=PN;try{localStorage.setItem('pname',PN)}catch(e){}paintPersona();return PERSONA?(!!PN&&!!PG):true}
+function paintPersona(){document.querySelectorAll('.gen[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===PG))}
+/* levels */
+let SECS=ALLSECS.slice(),order=[],res=[],i=0,view='menu';
+function secQs(id){return Q.filter(q=>q.sec===id)}
+function tabs(){const one=view!=='menu'&&SECS.length===1?SECS[0].id:(view!=='menu'?'all':'');
+ return ALLSECS.map(s=>'<button class="lt'+(one===s.id?' on':'')+'" data-l="'+s.id+'">'+s.icon+' '+escH(s.tab||s.name)+'</button>').join('')+
+ '<button class="lt'+(one==='all'?' on':'')+'" data-l="all">🌈 All levels</button><button class="lt" data-l="menu">☰ Menu</button>'}
+function showPicker(){view='menu';$('lvltabs').innerHTML=tabs();$('kdots').innerHTML='';$('kcount').textContent='';$('qtitle').textContent='Choose your level';
+ const per=TWOSTEP?2:1;
+ $('stage').innerHTML='<div class="klvls">'+ALLSECS.map(s=>'<button class="klvl '+(s.k||'')+'" data-l="'+s.id+'"><b>'+escH(s.name)+'</b><span>'+s.learn+'</span><em>'+secQs(s.id).length*(s.noWrite?1:per)+' questions'+(TWOSTEP&&!s.noWrite?' · ① choose ② write':'')+'</em></button>').join('')+
+ '<button class="klvl all" data-l="all"><b>🌈 All levels</b><span>Every level, one after the other.</span><em>'+ALLSECS.reduce((n,s)=>n+secQs(s.id).length*(s.noWrite?1:per),0)+' questions</em></button></div>'}
+function start(l){
+ if(!personaReady()){view='need';$('stage').innerHTML='<p class="need">✋ First write your first name'+(PERSONA?' and choose « un étudiant » or « une étudiante »':'')+' above. '+(PERSONA?'The sentences will use YOUR name and the right forms for you.':'')+'</p>';$('sname').focus();return}
+ SECS=l==='all'?ALLSECS.slice():ALLSECS.filter(s=>s.id===l);
+ const base=deepTok(Q);order=[];
+ SECS.forEach(s=>{const qs=shuffle(base.filter(q=>q.sec===s.id));qs.forEach(q=>order.push(Object.assign({},q,{ph:1})));if(TWOSTEP&&!s.noWrite)shuffle(qs).forEach(q=>order.push(Object.assign({},q,{ph:2})))});
+ res=order.map(()=>null);i=0;draw();$('lvltabs').scrollIntoView({block:'nearest'})}
+function firstOpen(){const k=res.findIndex(x=>!x);return k<0?order.length-1:k}
+function dotsHtml(){return order.map((q,k)=>{const x=res[k];const c=x?(x.st===1?' r1':x.st===2?' r2':' r0'):'';return '<button class="kdot'+c+(k===i&&view==='q'?' cur':'')+(q.ph===2?' w':'')+'" data-go="'+k+'"'+(k<=firstOpen()?'':' disabled')+' aria-label="Question '+(k+1)+'">'+(k+1)+'</button>'}).join('')}
+function draw(){view='q';$('lvltabs').innerHTML=tabs();const q=order[i],r=res[i];
+ $('qtitle').textContent=SECS.length>1?'🌈 All levels':SECS[0].name;$('kcount').textContent=(i+1)+' / '+order.length;$('kdots').innerHTML=dotsHtml();
+ $('stage').innerHTML=(TWOSTEP&&!SECS.find(s=>s.id===q.sec).noWrite?(q.ph===2?'<span class="kphase w">② Write</span>':'<span class="kphase c">① Choose</span>'):'')+
+  '<div id="qbox"></div><div id="kfb"></div><div class="kact"><button class="kbtn ghost" id="prev"'+(i?'':' disabled')+'>← Previous</button><button class="kbtn" id="knext"'+(r?'':' disabled')+'>'+(i===order.length-1?'See my results 🏁':'Next →')+'</button></div>';
+ if(r)PAGE.review(q,r,$('qbox'),$('kfb'));else PAGE.ask(q,$('qbox'),$('kfb'),done);
+ $('prev').onclick=()=>{i--;draw()};$('knext').onclick=()=>{if(i===order.length-1)report();else{i++;draw()}}}
+function done(st,tries){res[i]={st:st,tries:tries};$('knext').disabled=false;$('kdots').innerHTML=dotsHtml();const q=order[i];if(AUTOSAY&&q.say)setTimeout(()=>speak(q.say),250);$('knext').focus({preventScroll:true})}
+function kfb(kind,title,body){return '<div class="kfb '+kind+'">'+title+(body?'<small>'+body+'</small>':'')+'</div>'}
+function report(){view='rep';$('lvltabs').innerHTML=tabs();$('kdots').innerHTML=dotsHtml();$('qtitle').textContent='Vos résultats';$('kcount').textContent='';
+ const n=order.length,c=s=>res.filter(x=>x&&x.st===s).length,sc=c(1)+c(2)*.5,pct=n?sc/n:0;
+ const strong=SECS.filter(s=>order.some(q=>q.sec===s.id)&&order.every((q,k)=>q.sec!==s.id||(res[k]&&res[k].st===1)));
+ const errs=order.map((q,k)=>[q,res[k]]).filter(p=>!p[1]||p[1].st!==1);
+ const line=q=>PAGE.line?PAGE.line(q):escH(plainT(q.s));
+ $('stage').innerHTML='<div class="krep"><div class="kbig">'+String(sc).replace('.5','½')+' <small>/ '+n+'</small></div>'+
+  '<p style="font-weight:800;font-size:1.1rem;margin:0">'+(pct>=.9?VERDICTS[0]:pct>=.6?VERDICTS[1]:VERDICTS[2])+'</p>'+
+  '<div class="ktally"><div class="a"><b>'+c(1)+'</b>first try</div><div class="b"><b>'+c(2)+'</b>second try</div><div class="c"><b>'+(n-c(1)-c(2))+'</b>answer shown</div></div>'+
+  '<h3>💪 Points forts</h3>'+(strong.length?'<div class="kstrong">'+strong.map(s=>'<span>'+escH(s.name)+'</span>').join('')+'</div>':'<p>No level without mistakes yet: keep going!</p>')+
+  '<h3>🔁 Erreurs à revoir</h3>'+(errs.length?'<ul class="kmist">'+errs.map(p=>{const q=p[0],r=p[1]||{tries:[]};const bad=(r.tries||[]).filter(t=>!t.ok).map(t=>escH(t.val));
+   return '<li class="'+(r.st===2?'r2':'')+'"><b>'+(q.ph===2?'✍️ ':'')+line(q)+'</b><span class="m">'+(bad.length?'You: <s>'+bad.join('</s> · <s>')+'</s> · ':'')+'Right: <strong>'+escH(plainT(q.a))+'</strong></span>'+(q.why?'<span class="m">'+q.why+'</span>':'')+'</li>'}).join('')+'</ul>':'<p>None. Bravo ! 🎉</p>')+
+  (PAGE.extra?PAGE.extra():'')+
+  '<p class="need" style="font-weight:600">'+ADVICE_END+'</p>'+
+  '<div class="kact"><button class="kbtn ghost" data-l="menu">☰ Choose another level</button><button class="kbtn" id="again">↻ Try again</button></div></div>';
+ $('again').onclick=()=>start(SECS.length>1?'all':SECS[0].id)}
+document.addEventListener('click',e=>{
+ const k=e.target.closest('.wk');if(k){const inp=LASTIN&&document.body.contains(LASTIN)&&!LASTIN.disabled?LASTIN:document.querySelector('.kin:not(:disabled)');if(inp){const s=inp.selectionStart==null?inp.value.length:inp.selectionStart,en=inp.selectionEnd==null?s:inp.selectionEnd;inp.value=inp.value.slice(0,s)+k.dataset.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1)}return}
+ const sy=e.target.closest('[data-say]');if(sy){speak(sy.dataset.say);return}
+ const g=e.target.closest('[data-go]');if(g){i=+g.dataset.go;draw();return}
+ const l=e.target.closest('[data-l]');if(l){if(l.dataset.l==='menu')showPicker();else start(l.dataset.l);return}
+ const gb=e.target.closest('.gen[data-g]');if(gb){PG=gb.dataset.g;try{localStorage.setItem('pgen',PG)}catch(x){}paintPersona();return}
+ if(e.target.id==='autosay'){AUTOSAY=!AUTOSAY;e.target.textContent='🔊 Voice: '+(AUTOSAY?'on':'off')}});
+
+(function(){const n=$('sname');if(n){n.value=PN;n.addEventListener('change',()=>{PN=cleanName(n.value);n.value=PN;try{localStorage.setItem('pname',PN)}catch(e){}})}paintPersona();showPicker()})();
+
+</script>
+</body>
+</html>
