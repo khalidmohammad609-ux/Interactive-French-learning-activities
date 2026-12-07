@@ -113,6 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:40px}
 .stm{color:#2563eb;font-weight:800}
 .end{color:#db2777;font-weight:800;background:#fce7f3;border-radius:4px;padding:0 2px}
 .aux{color:#059669;font-weight:800;background:#d1fae5;border-radius:4px;padding:0 3px}
+.novoice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:92vw;background:#1d1b33;color:#fff;border-radius:14px;padding:10px 16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .ksec{display:flex;flex-direction:column;gap:12px;margin:26px 0}
 .ksec>h2{font-size:1.6rem;margin:0}
 
@@ -540,7 +541,12 @@ const plainT=s=>String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s*\[[^\]]*
 let VOICE=null;function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));VOICE=v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 let AUTOSAY=true;
-function speak(t){try{t=plainT(t);if(!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VOICE)u.voice=VOICE;u.rate=.9;u.pitch=PG==='f'?1.2:(PG==='m'?.88:1);speechSynthesis.speak(u)}catch(e){}}
+let _utt=null,_nvShown=false;
+function noVoice(m){if(_nvShown)return;_nvShown=true;const b=document.createElement('div');b.className='novoice';b.textContent='🔇 '+m;document.body.appendChild(b);setTimeout(()=>b.remove(),7000)}
+function speak(t){try{t=plainT(t);if(!t)return;const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){noVoice('This browser cannot read aloud. Try Chrome or Safari.');return}
+ if(!VOICE)pickVoice();if(!VOICE&&s.getVoices().length)noVoice('No French voice on this device, so another voice reads the text. Add French in your phone\'s text-to-speech settings.');
+ const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:'fr-FR';if(VOICE)u.voice=VOICE;u.rate=.9;u.volume=1;u.pitch=PG==='f'?1.2:(PG==='m'?.88:1);u.onend=u.onerror=()=>{_utt=null};_utt=u;s.speak(u);if(s.paused)s.resume()};
+ if(s.speaking||s.pending){s.cancel();setTimeout(go,150)}else go()}catch(e){}}
 /* typed answers: capitals, spaces, punctuation and curly apostrophes ignored; accents count */
 const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFC').replace(/[’‘`´ʼ]/g,"'").replace(/[.,!?;:«»"()…–—-]/g,' ').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
 function keysHtml(){return '<div class="wkeys">'+['é','è','ê','à','ç','ô','î',"'"].map(k=>'<button type="button" class="wk" data-k="'+(k==="'"?'&#39;':k)+'">'+k+'</button>').join('')+'</div>'}
