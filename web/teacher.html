@@ -291,22 +291,24 @@ function general(t){return String(t).replace(/\s*[·|,–—-]?\s*\b(?:BBA\s*)?(
 function clean(t){return String(t).replace(/^\d+\s*[·.)-]\s*/,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim()}
 function prompts(a,L){var rl=L.rules.length?L.rules.map(function(r,i){return (i+1)+') '+r}).join('; '):'the rules in the source',main=L.rules[0]||a.title;
  main=general(main);var ex='Make an EXPLAINER video for beginner (A1–A2) learners of French.\n'
- +'LANGUAGE: narrate in simple, clear English. Say every French word and sentence slowly and correctly in French, and show it on screen.\n'
+ +'LANGUAGE: narrate in simple, clear English. Say every French word and sentence slowly and correctly in French.\n'
+ +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read.\n'
  +'SOURCE: use ONLY the source « '+a.title+' — lesson notes ». Do not add rules, words or examples that are not in it.\n'
  +'STRUCTURE (follow this order):\n'
  +'1. Hook (15 seconds): a real-life situation where students need this French.\n'
- +'2. The rules, one at a time, in this order: '+rl+'. For each rule: show the form, explain WHY it is like that, and give 2 examples from the source.\n'
- +'3. Common mistakes: show 3 of the mistakes listed in the source and correct them.\n'
+ +'2. The rules, one at a time, in this order: '+rl+'. For each rule: show the form, explain WHY it is like that, and give 2 examples from the source, each one written on screen while it is spoken.\n'
+ +'3. Common mistakes: show 3 of the mistakes listed in the source on screen (the wrong form crossed out, the correct form below) and correct them.\n'
  +'4. Word history: one or two « French in your English » facts, if the source has them.\n'
  +'5. Recap: all the rules together on one screen.\n'
  +'6. End: invite students to practise with the activity « '+a.title+' »'+(L.levels.length?' and name its levels: '+L.levels.join(' / '):'')+'.\n'
  +'TONE: a friendly teacher speaking to beginners; short sentences; explain any grammar word you use. Keep the French on screen large and highlight the key part (ending, little word) in colour.';
  var sh='Make a SHORT video (about 60 seconds) for beginner (A1–A2) learners of French.\n'
  +'ONE idea only: '+main+'.\n'
+ +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read.\n'
  +'Use ONLY the source « '+a.title+' — lesson notes ».\n'
  +'1. Open with a quick question that hooks (« How do you say … in French? »).\n'
- +'2. Show the rule with 2 short examples from the source; say the French slowly and show it on screen.\n'
- +'3. One common mistake and its correction.\n'
+ +'2. Show the rule with 2 short examples from the source: say the French slowly, with each example written on screen and its English meaning below.\n'
+ +'3. One common mistake and its correction, both written on screen (wrong form crossed out).\n'
  +'4. Finish with: « Now try the activity « '+a.title+' » ».\n'
  +'Narrate in simple English. Energetic, clear, no extra information.';
  return {ex:ex,sh:sh}}
