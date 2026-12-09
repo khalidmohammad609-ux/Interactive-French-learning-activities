@@ -271,7 +271,7 @@ function jsonVar(html,name){var m=html.match(new RegExp('const\\s+'+name+'\\s*=\
 function untok(s){return String(s||'').replace(/@@N/g,'Kavya').replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,'$1 / $2').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
 function lessonNotes(a,html){var doc=new DOMParser().parseFromString(html,'text/html'),out=[];
  out.push(a.title.toUpperCase()+' — lesson notes for a French class (A1–A2)');
- var eb=doc.querySelector('.eyebrow');if(eb)out.push('Course: '+txt(eb));if(a.topic)out.push('Topic: '+a.topic);
+ if(a.topic)out.push('Topic: '+general(a.topic));
  var intro=doc.querySelector('.hero p');if(intro)out.push('','ABOUT THE ACTIVITY',txt(intro));
  var learn=doc.querySelector('.learn')||doc.body,rules=[],etym=[],inEt=false;
  learn.querySelectorAll('h2, .rcard, .card, .wcard, .step').forEach(function(el){if(el.tagName==='H2'){inEt=/English/i.test(el.textContent);return}
@@ -284,11 +284,13 @@ function lessonNotes(a,html){var doc=new DOMParser().parseFromString(html,'text/
  var mist=[],seen={};Q.forEach(function(q){Object.keys(q.o||{}).slice(0,1).forEach(function(k){var e=untok(q.o[k]);if(!seen[e]&&mist.length<8){seen[e]=1;mist.push('• Wrong: « '+untok(k)+' » → '+e)}})});
  if(Q.length){out.push('','MODEL ANSWERS (examples to use in the video)');secs.forEach(function(s){Q.filter(function(q){return q.sec===s.id}).slice(0,3).forEach(function(q){var sent=q.s&&q.s.indexOf('___')>-1?q.s.replace('___',q.a):q.a;out.push('• '+untok(sent)+'  ('+untok(q.why)+')')})})}
  if(mist.length)out.push('','COMMON MISTAKES STUDENTS MAKE',mist.join('\n'));
- out.push('','Students are university students in India (Rashtriya Raksha University, Gandhinagar), some of them security officers from African countries. They speak English; many speak Hindi.');
- return {notes:out.join('\n'),rules:rules.map(function(r){return clean(r.t)}),levels:secs.map(function(s){return untok(s.name).replace(/^[^A-Za-zÀ-ÿ]+/,'')})}}
+ out.push('','The audience: adult beginners learning French (A1–A2). Explain in simple English for any learner, anywhere.');
+ return {notes:general(out.join('\n')),rules:rules.map(function(r){return clean(r.t)}),levels:secs.map(function(s){return untok(s.name).replace(/^[^A-Za-zÀ-ÿ]+/,'')})}}
+// Videos are for any learner: no university, class or batch names (feedback, 9 Dec 2026).
+function general(t){return String(t).replace(/\s*[·|,–—-]?\s*\b(?:BBA\s*)?(?:LLB|BAILSS|BAIRSS|MAIRSS|IRSS|BA\/MA)\b(?:\s*(?:sem(?:ester)?|S)\.?\s*\d+)?/gi,'').replace(/(?:Rashtriya Raksha University|\bRRU\b)/g,"l'université").replace(/\s{2,}/g,' ')}
 function clean(t){return String(t).replace(/^\d+\s*[·.)-]\s*/,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim()}
 function prompts(a,L){var rl=L.rules.length?L.rules.map(function(r,i){return (i+1)+') '+r}).join('; '):'the rules in the source',main=L.rules[0]||a.title;
- var ex='Make an EXPLAINER video for beginner (A1–A2) students of French at an Indian university.\n'
+ main=general(main);var ex='Make an EXPLAINER video for beginner (A1–A2) learners of French.\n'
  +'LANGUAGE: narrate in simple, clear English. Say every French word and sentence slowly and correctly in French, and show it on screen.\n'
  +'SOURCE: use ONLY the source « '+a.title+' — lesson notes ». Do not add rules, words or examples that are not in it.\n'
  +'STRUCTURE (follow this order):\n'
@@ -299,7 +301,7 @@ function prompts(a,L){var rl=L.rules.length?L.rules.map(function(r,i){return (i+
  +'5. Recap: all the rules together on one screen.\n'
  +'6. End: invite students to practise with the activity « '+a.title+' »'+(L.levels.length?' and name its levels: '+L.levels.join(' / '):'')+'.\n'
  +'TONE: a friendly teacher speaking to beginners; short sentences; explain any grammar word you use. Keep the French on screen large and highlight the key part (ending, little word) in colour.';
- var sh='Make a SHORT video (about 60 seconds) for beginner (A1–A2) students of French.\n'
+ var sh='Make a SHORT video (about 60 seconds) for beginner (A1–A2) learners of French.\n'
  +'ONE idea only: '+main+'.\n'
  +'Use ONLY the source « '+a.title+' — lesson notes ».\n'
  +'1. Open with a quick question that hooks (« How do you say … in French? »).\n'
