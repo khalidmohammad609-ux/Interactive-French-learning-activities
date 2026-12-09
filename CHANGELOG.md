@@ -1,5 +1,11 @@
 # Changelog
 
+## 9 Dec 2026
+- 🎬 Video guide prompts are general (feedback #27): no university, class or batch names; the audience is « adult beginners learning French (A1–A2) ». Batch names are removed from the topic, and RRU in example sentences becomes « l'université ».
+- 🎬 Video prompts insist on on-screen text: every French example spoken must be written in full on screen at the same moment, with its English meaning below; mistakes shown crossed out with the correction.
+- 🎬 Video prompts: on-screen text must be word for word what is said, never shortened (found by watching the « C'est ou il est ? » video with vidIQ).
+- « C'est ou il est ? »: « La consule » replaced by « L'ambassadrice » (the video narrator read it as « console »).
+
 ## 4 Dec 2026 (3)
 - ⬆️ Upgrade « Badge des institutions » (#15) to the 13 Nov standard. The badge maker is kept as it was (same professions, institutions and sigles, responsibilities, badge and presentation sentences), now at the end of the page and pre-filled with the student's name and Madame / Monsieur. Added before it: 3 rule cards (à + institution → au / à la / à l' / aux · de + domain → du / de la / de l' / des · je suis + profession, no article, masculine / feminine) with 🔊, colour legend, « French in your English », the word bank, and 4 levels (16 questions, ① Choose then ② Write) in which the student plays themselves. Same link and settings as the uploaded version.
 
