@@ -292,7 +292,7 @@ function clean(t){return String(t).replace(/^\d+\s*[·.)-]\s*/,'').replace(/[\u{
 function prompts(a,L){var rl=L.rules.length?L.rules.map(function(r,i){return (i+1)+') '+r}).join('; '):'the rules in the source',main=L.rules[0]||a.title;
  main=general(main);var ex='Make an EXPLAINER video for beginner (A1–A2) learners of French.\n'
  +'LANGUAGE: narrate in simple, clear English. Say every French word and sentence slowly and correctly in French.\n'
- +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read.\n'
+ +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read. The written text must be EXACTLY what is said, word for word: never shorten or change a sentence on screen (if you say « C\'est une juge exigeante », write « C\'est une juge exigeante », not « C\'est une juge »). Use only the example sentences written in the source.\n'
  +'SOURCE: use ONLY the source « '+a.title+' — lesson notes ». Do not add rules, words or examples that are not in it.\n'
  +'STRUCTURE (follow this order):\n'
  +'1. Hook (15 seconds): a real-life situation where students need this French.\n'
@@ -304,7 +304,7 @@ function prompts(a,L){var rl=L.rules.length?L.rules.map(function(r,i){return (i+
  +'TONE: a friendly teacher speaking to beginners; short sentences; explain any grammar word you use. Keep the French on screen large and highlight the key part (ending, little word) in colour.';
  var sh='Make a SHORT video (about 60 seconds) for beginner (A1–A2) learners of French.\n'
  +'ONE idea only: '+main+'.\n'
- +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read.\n'
+ +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read. The written text must be EXACTLY what is said, word for word: never shorten or change a sentence on screen (if you say « C\'est une juge exigeante », write « C\'est une juge exigeante », not « C\'est une juge »). Use only the example sentences written in the source.\n'
  +'Use ONLY the source « '+a.title+' — lesson notes ».\n'
  +'1. Open with a quick question that hooks (« How do you say … in French? »).\n'
  +'2. Show the rule with 2 short examples from the source: say the French slowly, with each example written on screen and its English meaning below.\n'
