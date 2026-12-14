@@ -1,6 +1,6 @@
 # Migration plan: Apps Script → Next.js + Supabase
 
-Status (25 Nov 2026): **step 3 done** — the Next.js app is built in `next/` and tested locally. Waiting for steps 1–2 (Khalid's accounts). Nothing in the live app has changed. Students keep using the current Apps Script links until the new version is tested and Dr. Khalid says "switch".
+Status (30 Nov 2026): **the new app is live and tested** at https://interactive-french-learning-activit.vercel.app (student page) and `/teacher` (master page, email + password). Students still use the Apps Script links until Khalid says "switch". Open items: section 9.
 
 ## 1. Why move
 
@@ -132,3 +132,17 @@ Tested here: 43 automated tests (merge rules, result clipping, rate limit, CSV, 
 Only after setup (step 4): the real Supabase connection, the email sign-in, uploads to Storage. These use the in-memory stand-in in the tests.
 
 Try it on a laptop without Supabase: `cd next && npm install && LOCAL_MODE=1 npm run dev` → http://localhost:3000 (data is lost when it stops; never works on Vercel).
+
+## 9. Live setup (30 Nov 2026) and what is left
+
+- **Vercel** project `interactive-french-learning-activities` (team `khalidminecraft`), Root Directory `next`, **Function Region Mumbai (bom1)**. Deploys automatically from `main`.
+- **Supabase** project `rru-french-mumbai` (id `sfgeornhezxsljlxbrlq`), **South Asia (Mumbai)**. Created with "Need a specific region?" → Mumbai: the general "Asia-Pacific" choice put the first project in Sydney, and with Vercel's default Washington region pages took 0.5–1.4 s. Now 0.07–0.3 s.
+- Vercel variables: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` must be type **Config** (Vercel refuses a `NEXT_PUBLIC_` name as Secret, and a saved Secret can't become Config: delete and re-add). `SUPABASE_SECRET_KEY` Secret. `TEACHER_EMAIL` = Khalid's Gmail.
+- Lessons: newer Supabase projects need the `grant … to service_role` lines (now in `schema.sql`); activity links are `/a/<id>` (the `?a=` part of `/?a=<id>` did not reach the home route on Vercel; old links are forwarded by the page).
+
+Left to do:
+1. Delete the old unused Supabase project `rru-french` (Sydney, id `dzmpdebcrwrfwhcgvxlt`) — Khalid to confirm.
+2. GitHub repo variable `APP_URL` = the Vercel address (keep-alive workflow).
+3. Optional shorter address (Vercel → Settings → Domains, e.g. `rru-french.vercel.app`).
+4. Switch day: copy activities uploaded through the Apps Script master page (Drive) into the new app; give students the new link.
+5. Before results reach a few thousand: master page loads recent results first instead of all.
