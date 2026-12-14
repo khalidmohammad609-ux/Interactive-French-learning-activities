@@ -272,7 +272,7 @@ function untok(s){return String(s||'').replace(/@@N/g,'Kavya').replace(/\[\[([^|
 function lessonNotes(a,html){var doc=new DOMParser().parseFromString(html,'text/html'),out=[];
  out.push(a.title.toUpperCase()+' — lesson notes for a French class (A1–A2)');
  if(a.topic)out.push('Topic: '+general(a.topic));
- var intro=doc.querySelector('.hero p');if(intro)out.push('','ABOUT THE ACTIVITY',txt(intro));
+ var intro=doc.querySelector('.hero p');if(intro)out.push('','INTRODUCTION',txt(intro));
  var learn=doc.querySelector('.learn')||doc.body,rules=[],etym=[],inEt=false;
  learn.querySelectorAll('h2, .rcard, .card, .wcard, .step').forEach(function(el){if(el.tagName==='H2'){inEt=/English/i.test(el.textContent);return}
   var h=el.querySelector('h3'),title=txt(h),parts=[];el.querySelectorAll('p, .pair, li').forEach(function(p){if(p.closest('.pair')&&p.tagName!=='DIV'&&!p.classList.contains('pair'))return;var t=txt(p);if(p.classList.contains('pair'))t=t.replace(/[\u0900-\u097F]+(\s*·\s*)?/g,'').replace(/\s+/g,' ').trim();if(t&&t!==title)parts.push(t)});
@@ -280,7 +280,7 @@ function lessonNotes(a,html){var doc=new DOMParser().parseFromString(html,'text/
  if(rules.length){out.push('','THE RULES (explain them in this order)');rules.forEach(function(r,i){out.push((i+1)+'. '+r.t);r.p.forEach(function(p){out.push('   • '+p)})})}
  if(etym.length){out.push('','FRENCH IN YOUR ENGLISH (word history — fun facts)');etym.forEach(function(r){out.push('• '+r.t+': '+r.p.join(' '))})}
  var secs=jsonVar(html,'ALLSECS')||[],Q=jsonVar(html,'Q')||[];
- if(secs.length){out.push('','THE ACTIVITY: LEVELS');secs.forEach(function(s){out.push('• '+untok(s.name)+' — '+untok(s.learn))})}
+ if(secs.length){out.push('','THE SUB-TOPICS (from easy to harder)');secs.forEach(function(s){out.push('• '+untok(s.name)+' — '+untok(s.learn))})}
  var mist=[],seen={};Q.forEach(function(q){Object.keys(q.o||{}).slice(0,1).forEach(function(k){var e=untok(q.o[k]);if(!seen[e]&&mist.length<8){seen[e]=1;mist.push('• Wrong: « '+untok(k)+' » → '+e)}})});
  if(Q.length){out.push('','MODEL ANSWERS (examples to use in the video)');secs.forEach(function(s){Q.filter(function(q){return q.sec===s.id}).slice(0,3).forEach(function(q){var sent=q.s&&q.s.indexOf('___')>-1?q.s.replace('___',q.a):q.a;out.push('• '+untok(sent)+'  ('+untok(q.why)+')')})})}
  if(mist.length)out.push('','COMMON MISTAKES STUDENTS MAKE',mist.join('\n'));
@@ -289,27 +289,31 @@ function lessonNotes(a,html){var doc=new DOMParser().parseFromString(html,'text/
 // Videos are for any learner: no university, class or batch names (feedback, 9 Dec 2026).
 function general(t){return String(t).replace(/\s*[·|,–—-]?\s*\b(?:BBA\s*)?(?:LLB|BAILSS|BAIRSS|MAIRSS|IRSS|BA\/MA)\b(?:\s*(?:sem(?:ester)?|S)\.?\s*\d+)?/gi,'').replace(/(?:Rashtriya Raksha University|\bRRU\b)/g,"l'université").replace(/\s{2,}/g,' ')}
 function clean(t){return String(t).replace(/^\d+\s*[·.)-]\s*/,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim()}
+// Videos go on a public YouTube channel: never name the activity or the source; always a male narrator (feedback #30–#32, 14 Dec 2026).
+var NOMENTION='PUBLIC VIDEO: this is for a public YouTube channel. Never mention an activity, exercise, app, website, class or course, and never say the title of the source or of these notes.\n',VOICE='VOICE: use a male (masculine) narrator voice for the whole video.\n';
 function prompts(a,L){var rl=L.rules.length?L.rules.map(function(r,i){return (i+1)+') '+r}).join('; '):'the rules in the source',main=L.rules[0]||a.title;
  main=general(main);var ex='Make an EXPLAINER video for beginner (A1–A2) learners of French.\n'
  +'LANGUAGE: narrate in simple, clear English. Say every French word and sentence slowly and correctly in French.\n'
  +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read. The written text must be EXACTLY what is said, word for word: never shorten or change a sentence on screen (if you say « C\'est une juge exigeante », write « C\'est une juge exigeante », not « C\'est une juge »). Use only the example sentences written in the source.\n'
- +'SOURCE: use ONLY the source « '+a.title+' — lesson notes ». Do not add rules, words or examples that are not in it.\n'
+ +'SOURCE: use ONLY the lesson notes provided as the source. Do not add rules, words or examples that are not in them.\n'
+ +NOMENTION+VOICE
  +'STRUCTURE (follow this order):\n'
  +'1. Hook (15 seconds): a real-life situation where students need this French.\n'
  +'2. The rules, one at a time, in this order: '+rl+'. For each rule: show the form, explain WHY it is like that, and give 2 examples from the source, each one written on screen while it is spoken.\n'
  +'3. Common mistakes: show 3 of the mistakes listed in the source on screen (the wrong form crossed out, the correct form below) and correct them.\n'
  +'4. Word history: one or two « French in your English » facts, if the source has them.\n'
  +'5. Recap: all the rules together on one screen.\n'
- +'6. End: invite students to practise with the activity « '+a.title+' »'+(L.levels.length?' and name its levels: '+L.levels.join(' / '):'')+'.\n'
+ +'6. End: one line that sums up the rule, then a warm goodbye (« À bientôt ! »).\n'
  +'TONE: a friendly teacher speaking to beginners; short sentences; explain any grammar word you use. Keep the French on screen large and highlight the key part (ending, little word) in colour.';
  var sh='Make a SHORT video (about 60 seconds) for beginner (A1–A2) learners of French.\n'
  +'ONE idea only: '+main+'.\n'
  +'ON-SCREEN TEXT (most important): every French word, example and sentence that is spoken must ALSO appear written in full on screen, at the same moment it is spoken, with its English meaning underneath. Never say an example without showing its text. One example per screen, large and easy to read. The written text must be EXACTLY what is said, word for word: never shorten or change a sentence on screen (if you say « C\'est une juge exigeante », write « C\'est une juge exigeante », not « C\'est une juge »). Use only the example sentences written in the source.\n'
- +'Use ONLY the source « '+a.title+' — lesson notes ».\n'
+ +'Use ONLY the lesson notes provided as the source.\n'
+ +NOMENTION+VOICE
  +'1. Open with a quick question that hooks (« How do you say … in French? »).\n'
  +'2. Show the rule with 2 short examples from the source: say the French slowly, with each example written on screen and its English meaning below.\n'
  +'3. One common mistake and its correction, both written on screen (wrong form crossed out).\n'
- +'4. Finish with: « Now try the activity « '+a.title+' » ».\n'
+ +'4. Finish with one line that sums up the rule.\n'
  +'Narrate in simple English. Energetic, clear, no extra information.';
  return {ex:ex,sh:sh}}
 function openVideos(a){$('vidTitle').textContent='🎬 Videos for « '+a.title+' »';$('vidSteps').innerHTML='<div class="load">Reading the activity…</div>';$('vidOv').classList.add('on');
