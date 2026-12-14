@@ -1,5 +1,9 @@
 # Changelog
 
+## 14 Dec 2026
+- 🎬 Video prompts are made for the public YouTube channel (feedback #30, #31): they never mention the activity, an exercise, app, website, class or the source's title. The short now ends with a one-line summary of the rule, and the explainer with a summary and « À bientôt ! ». In the lesson notes, « ABOUT THE ACTIVITY » became « INTRODUCTION » and « THE ACTIVITY: LEVELS » became « THE SUB-TOPICS ».
+- 🎬 Both prompts ask for a male narrator voice for the whole video (feedback #32).
+
 ## 9 Dec 2026
 - 🎬 Video guide prompts are general (feedback #27): no university, class or batch names; the audience is « adult beginners learning French (A1–A2) ». Batch names are removed from the topic, and RRU in example sentences becomes « l'université ».
 - 🎬 Video prompts insist on on-screen text: every French example spoken must be written in full on screen at the same moment, with its English meaning below; mistakes shown crossed out with the correction.
