@@ -1,6 +1,7 @@
 # Changelog
 
 ## 14 Dec 2026
+- 🎬 On-screen text made a hard rule (the « French Nationalities » explainer came out with drawings and almost no French text): both prompts now open with an ON-SCREEN TEXT block (every slide carries text, no picture-only slide while French is spoken, both forms side by side when comparing), the lesson notes repeat it at the top and next to the model answers, the guide recommends the Classic visual style (not Whiteboard) for both videos, and step 5 adds a « Text check » before publishing.
 - 🎬 Video prompts are made for the public YouTube channel (feedback #30, #31): they never mention the activity, an exercise, app, website, class or the source's title. The short now ends with a one-line summary of the rule, and the explainer with a summary and « À bientôt ! ». In the lesson notes, « ABOUT THE ACTIVITY » became « INTRODUCTION » and « THE ACTIVITY: LEVELS » became « THE SUB-TOPICS ».
 - 🎬 Both prompts ask for a male narrator voice for the whole video (feedback #32).
 
