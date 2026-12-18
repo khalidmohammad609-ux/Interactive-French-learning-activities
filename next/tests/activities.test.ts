@@ -126,3 +126,29 @@ describe('teacher actions on the store', () => {
     expect('filePath' in t).toBe(false);
   });
 });
+
+describe('video source texts', () => {
+  it('keeps separate explainer and short sources per activity', async () => {
+    const { merge } = await import('@/lib/activities');
+    const gh = [{ id: 'g', title: 'G', file: 'g.html', updated: '2026-11-01T00:00:00Z' }];
+    const base = merge(gh, [], true)[0];
+    expect(base.srcLong).toBe('');
+    expect(base.srcShort).toBe('');
+    const rows = [row({ id: 'g', source: 'github', src_long: 'LONG TEXT', src_short: 'SHORT TEXT' })];
+    const a = merge(gh, rows, true)[0];
+    expect(a.srcLong).toBe('LONG TEXT');
+    expect(a.srcShort).toBe('SHORT TEXT');
+  });
+  it('saves a source from the master page and goes back to automatic with an empty text', async () => {
+    setStore(memoryStore());
+    const id = githubList()[0].id;
+    let a = (await updateActivity(id, { srcShort: 'Mon texte court', video: 'https://youtu.be/x' })).find((x) => x.id === id)!;
+    expect(a.srcShort).toBe('Mon texte court');
+    expect(a.srcLong).toBe('');
+    expect(a.video).toBe('https://youtu.be/x');
+    a = (await updateActivity(id, { srcShort: '' })).find((x) => x.id === id)!;
+    expect(a.srcShort).toBe('');
+    expect(a.video).toBe('https://youtu.be/x');
+  });
+});
+

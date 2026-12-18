@@ -26,6 +26,7 @@ export function merge(gh: GithubActivity[], rows: ActivityRow[], includeRemoved:
     map.set(a.id, {
       id: a.id, title: a.title, emoji: s(a.emoji), topic: s(a.topic), for: s(a.for), source: 'github', file: a.file,
       hidden: !!a.hidden, removed: false, askEmail: !!a.askEmail, updated: s(a.updated), video: s(a.video), short: s(a.short),
+      srcLong: '', srcShort: '',
     });
   }
   const replaced: ActivityRow[] = [];
@@ -37,7 +38,7 @@ export function merge(gh: GithubActivity[], rows: ActivityRow[], includeRemoved:
       map.set(r.id, {
         id: r.id, title: s(r.title), emoji: s(r.emoji), topic: s(r.topic), for: s(r.for), source: 'upload',
         filePath: s(r.file_path), hidden: !!r.hidden, removed: !!r.removed, askEmail: !!r.ask_email, updated: r.updated,
-        video: s(r.video), short: s(r.short),
+        video: s(r.video), short: s(r.short), srcLong: s(r.src_long), srcShort: s(r.src_short),
       });
     } else replaced.push(r);
   }
@@ -47,6 +48,8 @@ export function merge(gh: GithubActivity[], rows: ActivityRow[], includeRemoved:
     for (const k of ['title', 'emoji', 'topic', 'for', 'video', 'short'] as const) {
       if (r[k] != null && r[k] !== '') a[k] = r[k] as string;
     }
+    if (r.src_long != null) a.srcLong = r.src_long;
+    if (r.src_short != null) a.srcShort = r.src_short;
     if (r.hidden != null) a.hidden = r.hidden;
     if (r.ask_email != null) a.askEmail = r.ask_email;
     a.removed = !!r.removed;
@@ -102,13 +105,16 @@ export async function addActivity(meta: NewActivity, html: string): Promise<Acti
 }
 
 const TEXT_FIELDS = ['title', 'emoji', 'topic', 'for', 'video', 'short'] as const;
+/** Video source texts: patch key → column. Long texts; an empty string goes back to the automatic one. */
+const SRC_FIELDS = [['srcLong', 'src_long'], ['srcShort', 'src_short']] as const;
 
-/** Teacher edit: title / emoji / topic / for / video / short / hidden / removed / askEmail. Mirrors Code.gs updateActivity. */
+/** Teacher edit: title / emoji / topic / for / video / short / srcLong / srcShort / hidden / removed / askEmail. Mirrors Code.gs updateActivity. */
 export async function updateActivity(id: string, patch: Record<string, unknown>): Promise<Activity[]> {
   const act = (await activities(true)).find((a) => a.id === id);
   if (!act) throw new Error('Activity not found.');
   const p: Partial<ActivityRow> = {};
   for (const k of TEXT_FIELDS) if (k in patch) p[k] = String(patch[k] ?? '').slice(0, 500);
+  for (const [k, col] of SRC_FIELDS) if (k in patch) p[col] = String(patch[k] ?? '').slice(0, 30000);
   if ('hidden' in patch) p.hidden = !!patch.hidden;
   if ('removed' in patch) p.removed = !!patch.removed;
   if ('askEmail' in patch) p.ask_email = !!patch.askEmail;
