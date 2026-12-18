@@ -22,6 +22,7 @@ describe('supabase/schema.sql', () => {
     const act: ActivityRow = { id: 'up', title: 'T', emoji: '📘', topic: '', for: 'A1', source: 'upload', file_path: 'up.html', hidden: false, removed: false, ask_email: true, video: '', short: '', updated: now, created: now };
     await insert('activities', act as unknown as Record<string, unknown>);
     await insert('activities', { ...act, id: 'gh', source: 'github', title: null, hidden: null, ask_email: null, file_path: null });
+    await insert('activities', { ...act, id: 'src', src_long: 'x'.repeat(20000), src_short: 'Court' });
     await expect(insert('activities', { ...act, id: 'bad', source: 'drive' })).rejects.toThrow();
     await expect(insert('activities', act as unknown as Record<string, unknown>)).rejects.toThrow(/duplicate|unique/);
 

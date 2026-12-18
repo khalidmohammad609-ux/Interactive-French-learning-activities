@@ -14,6 +14,8 @@ create table if not exists activities (
   ask_email boolean,                    -- students must type an email first; null = not changed
   video     text,
   short     text,
+  src_long  text,                       -- NotebookLM source text for the explainer video
+  src_short text,                       -- NotebookLM source text for the short video
   updated   timestamptz not null default now(),
   created   timestamptz not null default now()
 );
@@ -40,6 +42,8 @@ create table if not exists results (
 -- Columns added after the first version (no effect on a new database).
 alter table activities add column if not exists ask_email boolean;
 alter table results    add column if not exists email text;
+alter table activities add column if not exists src_long text;
+alter table activities add column if not exists src_short text;
 
 create index if not exists results_ip_created on results (ip_hash, created);
 create index if not exists results_activity on results (activity_id);

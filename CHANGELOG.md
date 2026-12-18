@@ -1,6 +1,8 @@
 # Changelog
 
 ## 18 Dec 2026
+- 🎬 Each activity now has two separate NotebookLM sources (feedback 18 Dec): a 📺 Explainer source (the full lesson notes, as before) and a new ⚡ Short source (one idea: the first rule, 3 examples, one common mistake, a quick quiz). Both can be edited in the 🎬 Videos panel and 💾 saved per activity; ↺ Automatic builds them again from the activity. The guide now says to tick only « Explainer » or only « Short » in NotebookLM's Sources before each video. Database: two new columns, `src_long` and `src_short` (supabase/schema.sql, run once).
+- 🎬 Lesson notes keep their blank lines between sections (they were joined into one line before).
 - 🃏 « Je me lève, il se lève »: a « Cartes-éclair : ma journée » warm-up added between the rule cards and Niveau 1 (12 picture cards made in Canva, French only: tap to flip, 🔊, ◀ ▶, 🔀). The exercises, levels and scoring are unchanged. The activity now comes from GitHub (activities/je-me-leve-il-se-leve.html) instead of the master-page upload; same link, same results, same videos.
 
 ## 14 Dec 2026

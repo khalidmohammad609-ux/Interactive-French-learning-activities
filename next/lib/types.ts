@@ -12,6 +12,8 @@ export type ActivityRow = {
   ask_email: boolean | null; // null = not changed by the teacher
   video: string | null;
   short: string | null;
+  src_long?: string | null; // NotebookLM source text for the explainer video (teacher only)
+  src_short?: string | null; // NotebookLM source text for the short video (teacher only)
   updated: string; // ISO date
   created: string;
 };
@@ -30,6 +32,7 @@ export type Activity = {
   filePath?: string;   // Storage path (uploads)
   hidden: boolean; removed: boolean; askEmail: boolean;
   updated: string; video: string; short: string;
+  srcLong: string; srcShort: string; // video source texts, '' = build them from the activity
 };
 
 export type ResultRow = {
